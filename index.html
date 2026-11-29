@@ -149,6 +149,7 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 .ren{display:flex;gap:8px;margin-bottom:10px}.ren input{margin:0}.ren[hidden]{display:none}
 .dangr{color:var(--bad)}
 @media(max-width:700px){.brand b{display:none}.pjbtn{max-width:52vw}}
+.genonly[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -166,7 +167,6 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 <div class="ng">เครื่องมือด่วน</div>
 <a href="#sizing"><i>A</i>ขนาดสาย &amp; เบรกเกอร์</a>
 <a href="#conduit"><i>○</i>ท่อร้อยสาย</a>
-<a href="#ev"><i>E</i>เครื่องชาร์จ EV</a>
 <a href="#gnd"><i>G</i>หลักดิน</a>
 <a href="#weld"><i>W</i>สายเชื่อม</a>
 <div class="ng">ข้อมูลอ้างอิง</div>
@@ -371,18 +371,23 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 </section>
 
 <section id="v-sizing" class="view">
+<div class="vh"><h1>ขนาดสายและเบรกเกอร์</h1><p>เลือกประเภทโหลด ใส่ข้อมูลจากป้ายชื่อหรือขนาดเครื่อง แล้วกด "คำนวณ" — ใช้เกณฑ์เฉพาะของแต่ละประเภท เช่น มอเตอร์ 125% FLC, คอมเพรสเซอร์แอร์ 175% RLA, เครื่องเชื่อมตาม duty cycle, เครื่องชาร์จ EV ตาม MPESTD-001</p></div>
 <div class="grid">
 <form id="f" autocomplete="off">
+<fieldset><legend>เครื่องใช้ไฟฟ้า</legend>
+<label>ประเภทโหลด<select id="qt"><option value="gen">ทั่วไป — กำหนดกำลังเอง (kW / kVA / A)</option><option value="light">แสงสว่าง</option><option value="outlet">เต้ารับทั่วไป</option><option value="ac">เครื่องปรับอากาศ</option><option value="heater">เครื่องทำน้ำอุ่น / ฮีตเตอร์</option><option value="motor">มอเตอร์ / ปั๊ม (DOL, Star-Delta, Soft starter, VFD)</option><option value="weld">เครื่องเชื่อมไฟฟ้า (หม้อแปลงเชื่อม)</option><option value="ev">เครื่องชาร์จรถยนต์ไฟฟ้า (EV)</option></select></label>
+<div id="qtf"></div>
+</fieldset>
 <fieldset><legend>ระบบไฟและโหลด</legend>
 <div class="row2">
 <label>ระบบ<select id="sys"><option value="1">1 เฟส 230 V</option><option value="3" selected>3 เฟส 400 V</option></select></label>
 <label>แรงดัน (V)<input id="volt" type="number" value="400" step="1"></label>
 </div>
-<div class="row2">
+<div class="row2 genonly">
 <label>หน่วยโหลด<select id="unit"><option value="kW" selected>kW</option><option value="kVA">kVA</option><option value="A">แอมแปร์ (A)</option></select></label>
 <label>ขนาดโหลด<input id="load" type="number" value="15" step="any" min="0"></label>
 </div>
-<div class="row2">
+<div class="row2 genonly">
 <label>ตัวประกอบกำลัง (PF)<input id="pf" type="number" value="0.85" step="0.01" min="0.1" max="1"></label>
 <label class="chk" style="margin-top:28px"><input id="cont" type="checkbox" checked>โหลดต่อเนื่อง (×1.25)</label>
 </div>
@@ -424,7 +429,7 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 <div id="mVd"></div><div class="bar"><i id="bVd"></i></div><div id="mL"></div></div>
 <ol class="steps" id="steps"></ol>
 </div>
-<p class="note">ตัวอย่างเริ่มต้น: มอเตอร์/โหลด 15 kW 3 เฟส เดินท่อเกาะผนัง 45 m. ผลลัพธ์เป็นเครื่องมือช่วยออกแบบ วิศวกรผู้ออกแบบต้องตรวจสอบกับมาตรฐาน วสท. ฉบับจริงและข้อกำหนดการไฟฟ้า (กฟน./กฟภ.) ก่อนใช้งาน</p>
+<p class="note">ผลลัพธ์เป็นเครื่องมือช่วยออกแบบ วิศวกรผู้ออกแบบต้องตรวจสอบกับมาตรฐาน วสท. ฉบับจริงและข้อกำหนดการไฟฟ้า (กฟน./กฟภ.) ก่อนใช้งาน</p>
 </div>
 </div>
 </section>
@@ -620,7 +625,7 @@ const stale=()=>{$('qplate').classList.add('stale');$('qhint').textContent='ค�
 $('sys').onchange=()=>{$('volt').value=$('sys').value==='1'?230:400;stale()};
 $('f').addEventListener('input',stale);
 $('f').addEventListener('submit',e=>{e.preventDefault();calc()});
-$('fClear').onclick=()=>{$('f').reset();$('cab').innerHTML=cabOpts('iec01');$('grp').innerHTML=grpOpts(2);$('load').value='';$('len').value='';$('fixsz').value='';calc();$('steps').innerHTML='<li class="note">ใส่ขนาดโหลดและความยาว แล้วกด "คำนวณ"</li>';$('load').focus()};
+$('fClear').onclick=()=>{$('f').reset();qtChange();$('cab').innerHTML=cabOpts('iec01');$('grp').innerHTML=grpOpts(2);$('load').value='';$('len').value='';$('fixsz').value='';calc();$('steps').innerHTML='<li class="note">ใส่ขนาดโหลดและความยาว แล้วกด "คำนวณ"</li>';$('load').focus()};
 
 const cag=(t,a)=>{for(let i=0;i<TBG.length;i++)if(a<=TBG[i])return CAG[t][i];return null};
 const odOf=(C,s,cores)=>C.mc?1.25*Math.sqrt(cores)*(OD1[s]||5)+3.6:(OD1[s]||5)+(C.a==='pvc1'&&C.s==='IEC 01'?0:2.8);
@@ -637,11 +642,11 @@ function conduitFor(X,s,ncond,G,k){if(!CONDG.includes(X.g))return null;const C=X
  const L=C.mc?[[odOf(C,s,ncond),k]]:[[odOf(C,s),ncond*k]];if(G)L.push([OD1[G]||5,k]);return fillOD(L)}
 function design(o){
 const X=getCtx(o);if(X.err)return {err:X.err};const {C,cols,Ca,vda}=X;
-const need=o.cont?o.IB*1.25:o.IB,In=CB.find(c=>c>=need-1e-9),Cg=cg(o.k,X.g);
+const need=o.cont?o.IB*1.25:o.IB,In=o.inSel||CB.find(c=>c>=need-1e-9),Cg=cg(o.k,X.g);
 if(!(o.IB>0))return {err:'ใส่ขนาดโหลด'};
 if(!In)return {err:'กระแสเกินพิกัดเบรกเกอร์ในรายการ'};
 if(!Ca)return {err:'อุณหภูมิอยู่นอกตาราง '+X.cat};
-const req=Math.max(In,o.izMin||0);
+const req=o.noInCheck?Math.max(o.izMin||0,o.IB):Math.max(In,o.izMin||0);
 let first=-1,idx=-1;
 for(let i=0;i<S.length;i++){
  if(S[i]<o.minsz||cols[i]==null||vda[i]==null)continue;
@@ -657,7 +662,7 @@ const s=S[idx],It=cols[idx],Iz=It*Ca*Cg,mv=vda[idx],vd=mv*o.IB*o.L/1000,pc=vd/o.
 const Lmax=o.lim/100*o.V*1000/(mv*o.IB),G=ground(In),nPh=o.ph===3?(o.neu?4:3):2;
 const fl=conduitFor(X,s,nPh,G,o.k);
 const warn=[];
-if(Iz<In)warn.push('สาย '+s+' mm² รับได้ '+fmt(Iz)+' A น้อยกว่าเบรกเกอร์ '+In+' A');else if(Iz<req)warn.push('สาย '+s+' mm² รับได้ '+fmt(Iz)+' A น้อยกว่า 1.25 × กระแสเข้า = '+fmt(req,1)+' A');
+if(!o.noInCheck&&Iz<In)warn.push('สาย '+s+' mm² รับได้ '+fmt(Iz)+' A น้อยกว่าเบรกเกอร์ '+In+' A');else if(Iz<req)warn.push('สาย '+s+' mm² รับได้ '+fmt(Iz)+' A น้อยกว่าที่ต้องการ '+fmt(req,1)+' A');
 if(pc>o.lim)warn.push('แรงดันตก '+fmt(pc,2)+'% เกิน '+o.lim+'%');
 if(s<o.minsz)warn.push('เล็กกว่าขนาดต่ำสุด '+o.minsz+' mm²');
 return {req,need,In,Ca,Cg,s,It,Iz,mv,vd,pc,Lmax,G,nPh,fl,idx,fixed,auto,warn,X,g:X.g,mc:C.mc,ncd:!CONDG.includes(X.g),k:1,
@@ -683,33 +688,85 @@ function parDesign(o){
 function setTxt(d){return (d.k>1?d.k+' ชุด × ':'')+(d.mc?'4C×':'4×')+d.s}
 function wireTxt(d){return d.mc?'1 × '+d.nPh+'C×'+d.s+' mm²':d.nPh+' × '+d.s+' mm²'}
 function condTxt(d){if(d.fl)return (d.k>1?d.k+' × ':'')+d.fl.d+' mm'+(d.fl.est?'*':'');return d.ncd?(TRAYG.includes(d.g)?'รางเคเบิล':d.g===6?'ฝังดินตรง':d.g===4?'ลูกถ้วย':'ไม่ร้อยท่อ'):'แยกท่อ'}
+const STARTS={dol:['DOL (Direct-on-line)',6.5,2.0,'5–8'],sd:['Star-Delta (Y-Δ)',2.2,1.5,'≈ 1/3 ของ DOL'],ss:['Soft starter',3.5,1.5,'2–4'],vfd:['VFD / Inverter',1.2,1.25,'1–1.5']};
+const WDM=[[100,1],[90,0.95],[80,0.89],[70,0.84],[60,0.78],[50,0.71],[40,0.63],[30,0.55],[20,0.45]];
+const QF={
+ light:'<div class="row2"><label>จำนวนดวง<input id="q_n" type="number" value="20" min="1"></label><label>วัตต์ต่อดวง (รวมไดรเวอร์)<input id="q_w" type="number" value="18" min="1" step="any"></label></div><label>PF<input id="q_pf" type="number" value="0.9" step="0.01" min="0.3" max="1"></label>',
+ outlet:'<div class="row2"><label>จำนวนจุดเต้ารับ<input id="q_n" type="number" value="8" min="1"></label><label>VA ต่อจุด (วสท. 180 VA)<input id="q_w" type="number" value="180" min="1"></label></div>',
+ ac:'<div class="row2"><label>ขนาด (BTU/h)<input id="q_btu" type="number" value="18000" min="1000" step="1000"></label><label>EER (BTU/h/W)<input id="q_eer" type="number" value="11" min="5" step="0.1"></label></div><div class="row2"><label>กระแสพิกัด (RLA) จากฉลาก — ถ้ามี<input id="q_rla" type="number" min="0" step="any" placeholder="ไม่บังคับ (A)"></label><label>PF<input id="q_pf" type="number" value="0.85" step="0.01" min="0.3" max="1"></label></div>',
+ heater:'<div class="row2"><label>กำลังไฟ (W)<input id="q_w" type="number" value="4500" min="1"></label><label class="chk" style="margin-top:28px"><input id="q_store" type="checkbox">มีถังเก็บ (คิดเป็นโหลดต่อเนื่อง)</label></div>',
+ motor:'<div class="row2"><label>ขนาดมอเตอร์<input id="q_p" type="number" value="7.5" min="0.1" step="any"></label><label>หน่วย<select id="q_pu"><option value="kW">kW</option><option value="HP">HP</option></select></label></div><div class="row2"><label>ประสิทธิภาพ η<input id="q_eff" type="number" value="0.88" step="0.01" min="0.5" max="1"></label><label>PF<input id="q_pf" type="number" value="0.85" step="0.01" min="0.3" max="1"></label></div><div class="row2"><label>วิธีสตาร์ท<select id="q_st"><option value="dol">DOL (Direct-on-line)</option><option value="sd">Star-Delta (Y-Δ)</option><option value="ss">Soft starter</option><option value="vfd">VFD / Inverter</option></select></label><label>FLC จากป้ายชื่อ — ถ้ามี<input id="q_flc" type="number" min="0" step="any" placeholder="ไม่บังคับ (A)"></label></div>',
+ weld:'<div class="row2"><label>กระแสไฟเข้าพิกัด I<sub>1max</sub> จากป้ายชื่อ (A)<input id="q_i1" type="number" value="40" min="1" step="any"></label><label>Duty cycle (%)<select id="q_duty">'+WDM.map(([x])=>'<option'+(x===60?' selected':'')+'>'+x+'</option>').join('')+'</select></label></div>',
+ ev:'<div class="row2"><label>รูปแบบ<select id="q_mode"><option value="2">Mode 2 — IC-CPD เสียบเต้ารับ</option><option value="3" selected>Mode 3 — Wallbox AC</option><option value="4">Mode 4 — DC charger</option></select></label><label>ขนาดสำเร็จรูป<select id="q_pre"><option value="">กำหนดเอง</option><option value="1|3.7">3.7 kW 1φ</option><option value="1|7.4" selected>7.4 kW 1φ</option><option value="3|11">11 kW 3φ</option><option value="3|22">22 kW 3φ</option><option value="3|30">DC 30 kW 3φ</option><option value="3|60">DC 60 kW 3φ</option><option value="3|120">DC 120 kW 3φ</option></select></label></div><label>กำลังไฟเข้า (kW)<input id="q_kw" type="number" value="7.4" min="0" step="any"></label>'};
+const QPH={light:1,outlet:1,ac:1,heater:1,ev:1,motor:3,weld:3};
+function qtChange(){const t=$('qt').value;$('qtf').innerHTML=QF[t]||'';document.querySelectorAll('#f .genonly').forEach(x=>x.hidden=t!=='gen');
+ if(QPH[t]){$('sys').value=String(QPH[t]);$('volt').value=QPH[t]===3?400:230}
+ if(t==='ev')$('q_pre').onchange=()=>{const v=$('q_pre').value;if(!v)return;const [p,k]=v.split('|');$('sys').value=p;$('volt').value=p==='3'?400:230;$('q_kw').value=k;if(+k>=30)$('q_mode').value='4';calc()};
+ calc()}
+$('qt').addEventListener('change',e=>{e.stopPropagation();qtChange()});
 function calc(){
-const ph=+$('sys').value,V=n('volt'),pf=Math.min(Math.max(n('pf')||1,0.1),1),L=n('len')||0,lim=n('vdl')||3;
-const t=$('cab').value,g=$('grp').value,k=Math.max(1,Math.round(n('nc')||1)),cont=$('cont').checked;
-let IB,u=$('unit').value,P=n('load')||0;
-if(u==='A')IB=P;else{const VA=u==='kW'?P*1000/pf:P*1000;IB=ph===3?VA/(Math.sqrt(3)*V):VA/V}
-const d=design({ph,V,IB,cont,t,g,amb:n('amb'),ambG:n('ambg'),k,minsz:n('minsz'),L,lim,neu:$('neu').checked,fix:$('fixsz').value});
+const qt=$('qt').value,ph=+$('sys').value,V=n('volt'),L=n('len')||0,lim=n('vdl')||3,t=$('cab').value,g=$('grp').value,k=Math.max(1,Math.round(n('nc')||1));
+const VV=ph===3?Math.sqrt(3)*V:V,VVt=ph===3?'√3 × '+V:String(V);
+let IB=0,cont=false,izMin=0,inSel=null,noIn=false,pre=[],post=[],ex={};
 const steps=$('steps');$('qplate').classList.remove('stale');$('qhint').textContent='';
-if(d.err){['rCB','rW','rG','rC'].forEach(id=>$(id).textContent='–');['rCBn','rWn','rCn','mIz','mVd','mL','sum'].forEach(id=>$(id).textContent='');$('bIz').style.width='0';$('bVd').style.width='0';steps.innerHTML='<li class="warn">'+d.err+'</li>';return}
-const {need,In,Ca,Cg,s,It,Iz,vd,pc,Lmax,G,nPh,fl,idx,why,warn,X}=d;
-$('sum').textContent=(ph===3?'3φ ':'1φ ')+fmt(V,0)+' V · I_B '+fmt(IB)+' A';
-$('rCB').textContent=In+' A';$('rCBn').textContent=cont?'≥ 1.25 × '+fmt(IB)+' = '+fmt(need)+' A':'≥ I_B '+fmt(IB)+' A';
+if(qt==='gen'){const pf=Math.min(Math.max(n('pf')||1,0.1),1),u=$('unit').value,P=n('load')||0;cont=$('cont').checked;
+ if(u==='A')IB=P;else{const VA=u==='kW'?P*1000/pf:P*1000;IB=VA/VV}
+ pre.push('กระแสออกแบบ I<sub>B</sub> = '+(u==='A'?fmt(IB)+' A':(u==='kW'?fmt(P)+' kW ÷ ('+VVt+' × '+pf+')':fmt(P)+' kVA ÷ ('+VVt+')')+' = '+fmt(IB,2)+' A'))}
+else if(qt==='light'||qt==='outlet'||qt==='heater'){const nn=qt==='heater'?1:(n('q_n')||0),w=n('q_w')||0,pf=qt==='light'?Math.min(Math.max(n('q_pf')||1,0.3),1):1,VA=nn*w/pf;IB=VA/VV;
+ cont=qt==='light'||(qt==='heater'&&$('q_store').checked);
+ pre.push((qt==='heater'?'ฮีตเตอร์ '+fmt(w,0)+' W':nn+(qt==='light'?' ดวง × '+w+' W ÷ PF '+pf:' จุด × '+w+' VA'))+' = '+fmt(VA,0)+' VA → I<sub>B</sub> = '+fmt(VA,0)+' ÷ '+VVt+' = '+fmt(IB,2)+' A'+(cont?' (โหลดต่อเนื่อง ×1.25)':''));
+ if(qt==='outlet')post.push('วสท. คิดเต้ารับทั่วไปจุดละ 180 VA; เต้ารับที่รู้โหลดแน่นอน (ตู้เย็น เครื่องซักผ้า) ให้คิดตามโหลดจริงและแยกวงจร · เต้ารับแต่ละตัวต้องมีพิกัดไม่ต่ำกว่าเบรกเกอร์ของวงจร');
+ if(qt==='heater')post.push('เครื่องทำน้ำอุ่นควรเป็นวงจรเฉพาะ และติดตั้งเครื่องตัดไฟรั่ว (RCD) 30 mA')}
+else if(qt==='ac'){const btu=n('q_btu')||0,eer=n('q_eer')||11,pf=Math.min(Math.max(n('q_pf')||0.85,0.3),1),W=btu/eer,est=W/(VV*pf),rla=n('q_rla')||est;IB=rla;izMin=1.25*rla;noIn=true;
+ const mx=1.75*rla,okC=CB.filter(c=>c>=rla-1e-9&&c<=mx+1e-9);inSel=okC.length?okC[okC.length-1]:CB.find(c=>c>=rla);
+ pre.push(n('q_rla')?'กระแสพิกัดจากฉลาก RLA = '+fmt(rla,2)+' A':'ประมาณกระแส: '+fmt(btu,0)+' BTU/h ÷ EER '+eer+' = '+fmt(W,0)+' W → '+fmt(W,0)+' ÷ ('+VVt+' × '+pf+') = '+fmt(rla,2)+' A (ใช้ค่าจากฉลากจะแม่นกว่า)');
+ pre.push('มอเตอร์คอมเพรสเซอร์: สายรับกระแสได้ ≥ 125% RLA = '+fmt(izMin,2)+' A · เบรกเกอร์ไม่เกิน 175% RLA = '+fmt(mx,1)+' A (ถ้าสตาร์ทไม่ได้ ยอมให้ถึง 225% = '+fmt(2.25*rla,1)+' A) → เลือก '+inSel+' A'+(okC.length?'':' <span class="warn">⚠ ไม่มีพิกัดมาตรฐานในช่วง 100–175% ใช้ค่าถัดไป</span>'));
+ post.push('แอร์อินเวอร์เตอร์: ใช้กระแสสูงสุด (Max. current) บนฉลาก และเบรกเกอร์ตามคู่มือผู้ผลิต')}
+else if(qt==='motor'){const P=(n('q_p')||0)*($('q_pu').value==='HP'?0.746:1),eff=Math.min(Math.max(n('q_eff')||0.88,0.5),1),pf=Math.min(Math.max(n('q_pf')||0.85,0.3),1),st=$('q_st').value,S0=STARTS[st];
+ const flc=n('q_flc')||P*1000/(VV*eff*pf);IB=flc;izMin=1.25*flc;noIn=true;
+ const want=S0[2]*flc,mx=2.5*flc;inSel=CB.find(c=>c>=want-1e-9);if(!inSel||inSel>mx+1e-9){const c2=CB.filter(c=>c>=flc&&c<=mx+1e-9);inSel=c2.length?c2[c2.length-1]:CB.find(c=>c>=flc)}
+ ex={flc,mult:S0[1],st,S0,P};
+ pre.push(n('q_flc')?'FLC จากป้ายชื่อ = '+fmt(flc,2)+' A':'FLC = '+fmt(P,2)+' kW ÷ ('+VVt+' × η '+eff+' × PF '+pf+') = '+fmt(flc,2)+' A (ใช้ค่าจากป้ายชื่อจะแม่นกว่า)');
+ pre.push('สายวงจรย่อยมอเตอร์ ≥ 125% FLC = '+fmt(izMin,2)+' A (บทที่ 6)');
+ pre.push('เบรกเกอร์ป้องกันลัดวงจร (inverse time) ไม่เกิน 250% FLC = '+fmt(mx,1)+' A · '+S0[0]+' แนะนำ ≈ '+S0[2]+' × FLC = '+fmt(want,1)+' A → เลือก <b>'+inSel+' A</b>')}
+else if(qt==='weld'){const I1=n('q_i1')||0,du=+$('q_duty').value,M=(WDM.find(x=>x[0]===du)||[0,1])[1],Ie=I1*M;IB=Ie;izMin=Ie;noIn=true;inSel=CB.filter(c=>c>=I1-1e-9&&c<=2*I1+1e-9)[0]||CB.find(c=>c>=I1);ex={I1,M,du};
+ pre.push('กระแสไฟเข้าใช้งานจริง I<sub>1eff</sub> = I<sub>1max</sub> × ตัวคูณ duty '+du+'% ('+M+') = '+fmt(I1,1)+' × '+M+' = '+fmt(Ie,2)+' A → สายต้องรับได้ ≥ '+fmt(Ie,2)+' A');
+ pre.push('เครื่องป้องกันกระแสเกินพิกัดไม่เกิน 200% ของ I<sub>1max</sub> = '+fmt(2*I1,1)+' A → เลือก <b>'+inSel+' A</b> (ไม่ต่ำกว่า I<sub>1max</sub> เพื่อไม่ให้ตัดขณะเชื่อม)')}
+else if(qt==='ev'){const kw=n('q_kw')||0;IB=kw*1000/VV;izMin=1.25*IB;ex={mode:$('q_mode').value,kw};
+ pre.push('กระแสเข้า I = '+fmt(kw,2)+' kW ÷ '+VVt+' V = '+fmt(IB,2)+' A · เบรกเกอร์ ≥ I (ข้อ 3.6) · สาย ≥ 1.25 × I = '+fmt(izMin,2)+' A และ ≥ พิกัดเบรกเกอร์ (ข้อ 3.4)')}
+const d=design({ph,V,IB,cont,izMin,inSel,noInCheck:noIn,t,g,amb:n('amb'),ambG:n('ambg'),k,minsz:n('minsz'),L,lim,neu:$('neu').checked&&!(qt==='motor'||qt==='weld'),fix:$('fixsz').value});
+if(d.err){['rCB','rW','rG','rC'].forEach(id=>$(id).textContent='–');['rCBn','rWn','rCn','mIz','mVd','mL','sum'].forEach(id=>$(id).textContent='');$('bIz').style.width='0';$('bVd').style.width='0';steps.innerHTML=pre.map(x=>'<li>'+x+'</li>').join('')+'<li class="warn">'+d.err+'</li>';return}
+if(qt==='ev')evAdj(d,{r:[0,0,0,0,0,0,0,'ev',1],IB},k);
+const {need,In,Ca,Cg,s,It,Iz,vd,pc,Lmax,G,nPh,fl,why,warn,X}=d;
+$('sum').textContent=(ph===3?'3φ ':'1φ ')+fmt(V,0)+' V · '+($('qt').selectedOptions[0].textContent.split(' — ')[0].split(' (')[0])+' · I_B '+fmt(IB)+' A';
+$('rCB').textContent=In+' A '+(ph===3?'3P':'1P');$('rCBn').textContent=qt==='ev'?'+ RCD Type B 30 mA':noIn?(qt==='motor'?'ป้องกันลัดวงจร · โอเวอร์โหลดรีเลย์แยก':'ตามเกณฑ์ของ'+($('qt').selectedOptions[0].textContent.split(' (')[0])):cont?'≥ 1.25 × '+fmt(IB)+' = '+fmt(need)+' A':'≥ I_B '+fmt(IB)+' A';
 $('rW').textContent=wireTxt(d);$('rWn').textContent=X.C.s+(why?' · '+why:'');
 $('rG').textContent=G?G+' mm²':'–';
 $('rC').textContent=condTxt(d);$('rCn').textContent=fl?INCH[fl.d]+' · ใช้พื้นที่ '+fmt(fl.u*100,0)+'% · '+k+' วงจร'+(fl.est?' · *ประมาณจากขนาดสาย':''):d.ncd?GRP[X.g].replace(/^กลุ่ม \S+ — /,''):'แยกท่อหรือใช้รางเดินสาย';
-const r=In/Iz;$('mIz').innerHTML='I<sub>n</sub> '+In+' A / I<sub>z</sub> '+fmt(Iz)+' A ('+fmt(r*100,0)+'%)';
+const ref=noIn||qt==='ev'?d.req:In,r=ref/Iz;$('mIz').innerHTML=(noIn||qt==='ev'?'ต้องการ '+fmt(ref,1)+' A':'I<sub>n</sub> '+In+' A')+' / I<sub>z</sub> '+fmt(Iz)+' A ('+fmt(r*100,0)+'%)';
 $('bIz').style.width=Math.min(r*100,100)+'%';$('bIz').className=r>1?'x':r>0.9?'w':'';
 $('mVd').innerHTML='แรงดันตก '+fmt(vd,2)+' V = <b>'+fmt(pc,2)+'%</b> (จำกัด '+lim+'%)';
 $('bVd').style.width=Math.min(pc/5*100,100)+'%';$('bVd').className=pc>lim?'x':pc>lim*0.8?'w':'';
 $('mL').innerHTML='ระยะเดินสายสูงสุดที่ '+lim+'%: <b>'+fmt(Lmax,0)+' m</b>';
-const st=[];
-st.push('กระแสออกแบบ I<sub>B</sub> = '+(u==='A'?fmt(IB)+' A':(u==='kW'?fmt(P)+' kW ÷ ('+(ph===3?'√3 × ':'')+V+' × '+pf+')':fmt(P)+' kVA ÷ ('+(ph===3?'√3 × ':'')+V+')')+' = '+fmt(IB,2)+' A'));
-st.push('เลือกเบรกเกอร์พิกัดมาตรฐานถัดไป ≥ '+fmt(need,2)+' A → <b>'+In+' A</b>');
+const st=pre.slice();
+if(qt!=='ac'&&qt!=='motor'&&qt!=='weld'&&qt!=='ev')st.push('เลือกเบรกเกอร์พิกัดมาตรฐานถัดไป ≥ '+fmt(need,2)+' A → <b>'+In+' A</b>');
 st.push('ตาราง '+X.tn+' ('+X.C.s+', '+GRP[X.g].split(' — ')[0]+', ตัวนำมีกระแส '+(ph===3?3:2)+' เส้น): '+s+' mm² → I<sub>t</sub> = '+It+' A');
-st.push('C<sub>a</sub> = '+Ca+' (ตาราง '+X.cat+', '+(X.gnd?n('ambg'):n('amb'))+' °C), C<sub>g</sub> = '+Cg+' (ตาราง '+({5:'5-46',6:'5-45',8:'5-40(ก)'}[X.g]||'5-8')+', '+k+' วงจร) → I<sub>z</sub> = '+fmt(Iz)+' A '+(Iz>=In?'<span class="okc">≥ I<sub>n</sub> ผ่าน</span>':'<span class="warn">< I<sub>n</sub> '+In+' A ไม่ผ่าน</span>'));
+st.push('C<sub>a</sub> = '+Ca+' (ตาราง '+X.cat+'), C<sub>g</sub> = '+Cg+' ('+k+' วงจร) → I<sub>z</sub> = '+fmt(Iz)+' A '+(Iz>=d.req-1e-9?'<span class="okc">≥ '+fmt(d.req,1)+' A ผ่าน</span>':'<span class="warn">< '+fmt(d.req,1)+' A ไม่ผ่าน</span>'));
+if(qt==='weld'&&In>2*Iz)warn.push('เบรกเกอร์ '+In+' A เกิน 200% ของขนาดกระแสสาย');
 warn.forEach(w=>st.push('<span class="warn">⚠ '+w+'</span>'));
 st.push('แรงดันตก (ตาราง '+X.vtn+') = '+d.mv+' mV/A/m × '+fmt(IB,2)+' A × '+L+' m = '+fmt(vd,2)+' V ('+fmt(pc,2)+'%)');
-if(fl)st.push('ท่อ: '+(d.mc?k+' เส้น '+nPh+'C×'+s:nPh*k+' × '+s)+' mm² + '+k+' × '+G+' mm² (สายดิน) → ท่อ '+fl.d+' mm ('+INCH[fl.d]+')'+(fl.est?' — ประมาณจากเส้นผ่านศูนย์กลางสาย ตรวจกับแคตตาล็อก':' ตามตาราง C1'));
+if(fl)st.push('ท่อ: '+(d.mc?k+' เส้น '+nPh+'C×'+s:nPh*k+' × '+s)+' mm² + '+k+' × '+G+' mm² (สายดิน) → ท่อ '+fl.d+' mm ('+INCH[fl.d]+')'+(fl.est?' — ประมาณจากเส้นผ่านศูนย์กลางสาย':' ตามตาราง C1'));
+if(qt==='motor'){const {flc,mult,st:sm,S0}=ex,Ist=flc*mult,vs=pc*mult;
+ st.push('กระแสสตาร์ท '+S0[0]+' ≈ '+mult+' × FLC = '+fmt(Ist,0)+' A (ช่วงทั่วไป '+S0[3]+' เท่า) → แรงดันตกขณะสตาร์ทประมาณ '+fmt(vs,1)+'%'+(vs>10?' <span class="warn">⚠ เกิน 10% อาจสตาร์ทไม่ขึ้น/กระทบโหลดอื่น — เพิ่มขนาดสายหรือเปลี่ยนวิธีสตาร์ท</span>':' (ไม่ควรเกิน 10–15%)'));
+ st.push('โอเวอร์โหลดรีเลย์: ตั้ง 100–115% FLC = '+fmt(flc,1)+'–'+fmt(1.15*flc,1)+' A (ไม่เกิน 125% สำหรับมอเตอร์ SF ≥ 1.15)'+(sm==='sd'?' — ถ้าติดในวงจรเฟสของขดลวด ตั้งที่ 0.58 × FLC = '+fmt(0.58*flc,1)+' A':''));
+ if(sm==='dol')st.push('คอนแทคเตอร์ AC-3 ≥ '+fmt(flc,1)+' A');
+ if(sm==='sd'){const Iw=flc/Math.sqrt(3),dm=design({ph:3,V,IB:Iw,cont:false,izMin:1.25*Iw,inSel:In,noInCheck:true,t,g,amb:n('amb'),ambG:n('ambg'),k:2*k,minsz:n('minsz'),L,lim,neu:false});
+  st.push('สายจากสตาร์ทเตอร์ถึงมอเตอร์ 6 เส้น (U1V1W1 + U2V2W2): กระแสขดลวด = FLC/√3 = '+fmt(Iw,1)+' A → ต้องการ ≥ 125% = '+fmt(1.25*Iw,1)+' A'+(dm.err?' — '+dm.err:' → 2 × (3 × '+dm.s+' mm²)'+(dm.fl?' ท่อ '+dm.fl.d+' mm':'')));
+  st.push('คอนแทคเตอร์ AC-3: Main และ Delta ≥ 0.58 × FLC = '+fmt(0.58*flc,1)+' A, Star ≥ 0.33 × FLC = '+fmt(0.33*flc,1)+' A · ตั้งไทเมอร์ Y→Δ ตามเวลาเร่งของโหลด (ทั่วไป 5–10 s)')}
+ if(sm==='vfd')st.push('VFD: เลือกพิกัดกระแสขาออกของอินเวอร์เตอร์ ≥ FLC · เบรกเกอร์/ฟิวส์ด้านเข้าตามคู่มือผู้ผลิต · ใช้สายมีชีลด์ช่วงอินเวอร์เตอร์–มอเตอร์ถ้าสายยาว')}
+if(qt==='weld')st.push('สายเชื่อมด้านทุติยภูมิ (หัวเชื่อม/สายดินชิ้นงาน) คำนวณในหน้า "สายเชื่อม" (ตาราง 5-39)');
+if(qt==='ev'){d.evn.forEach(x=>st.push(x));if(ex.mode==='2'){st.push('Mode 2: เต้ารับมีขั้วดินพิกัด ≥ 16 A ติดตั้งสูง 0.75–1.2 m ห้ามใช้เต้ารับพ่วง');if(IB>32)st.push('<span class="warn">⚠ Mode 2 ใช้ได้ไม่เกิน 32 A</span>')}else st.push('Mode '+ex.mode+': สายชาร์จจากเครื่องไม่ควรเกิน 7.5 m · ภายนอกอาคารควรมีอุปกรณ์ป้องกันเสิร์จ');$('rG').textContent=d.G+' mm²'}
+post.forEach(x=>st.push('<span class="note">'+x+'</span>'));
 if(t==='iec01')st.push('<span class="note">IEC 01 ห้ามร้อยท่อฝังดิน หากเดินใต้ดินให้ใช้ NYY/CV</span>');
 steps.innerHTML=st.map(x=>'<li>'+x+'</li>').join('');
 }
@@ -1242,13 +1299,13 @@ function projInit(){DEFF=fGet();PL=LS.get('eitProjects',null);
  const id=PL.list.some(x=>x.id===PL.cur)?PL.cur:(PL.list[0]&&PL.list[0].id);if(id)openProject(id);pjListUI()}
 
 const PV=['loads','tx','summary','boq','settings'],QV=['projects','sizing','conduit','ev','gnd','weld','tables'];
-function route(){let h=(location.hash||'#projects').slice(1);if(h==='project')h='summary';if(!PV.includes(h)&&!QV.includes(h))h=document.querySelector('.view.on')?.id.slice(2)||'loads';show(h)}
+function route(){let h=(location.hash||'#projects').slice(1);if(h==='ev'){$('qt').value='ev';qtChange();h='sizing'}if(h==='project')h='summary';if(!PV.includes(h)&&!QV.includes(h))h=document.querySelector('.view.on')?.id.slice(2)||'loads';show(h)}
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
  document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.dataset.mode=PV.includes(id)?'p':'q';try{window.scrollTo(0,0)}catch(e){}
  if(id==='summary'&&lastR)drawSLD(lastR);if(id==='projects')pjListUI()}
 addEventListener('hashchange',route);
-stdUI();calc();ctab();mix();wcalc();evcalc();gq();projInit();route();
+stdUI();qtChange();ctab();mix();wcalc();evcalc();gq();projInit();route();
 }
 </script>
 </body>
