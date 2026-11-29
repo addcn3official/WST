@@ -134,6 +134,10 @@ body[data-mode=q] .sbar{display:none}
 .wlist[hidden]{display:none}
 .colR .big b{font-size:clamp(20px,2vw,26px);white-space:normal;overflow-wrap:anywhere}.colR .big div{padding:10px 12px}
 @media(max-width:900px){.sbar{position:static}}
+table.boq select.bmode{min-height:34px;padding:4px 6px;margin:0;font-size:13px;width:auto;max-width:150px}
+tr.m-none td{color:var(--mut)}tr.m-none td:nth-child(3),tr.m-none td:nth-child(n+7){text-decoration:line-through}
+tr.m-none input,tr.m-lab input[data-m="0"],tr.m-mat input[data-m="1"]{opacity:.35}
+tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -300,6 +304,7 @@ body[data-mode=q] .sbar{display:none}
 <div class="tools" style="margin:18px 0 0"><button type="button" id="bqReset">คืนราคาตั้งต้น</button></div>
 </div></form>
 <div class="big plate" id="bqSum" style="margin:12px 0"></div>
+<p class="note" id="bqX"></p>
 <div class="tools"><button type="button" class="pri" id="copyBQ">คัดลอก BOQ (วางใน Excel)</button><span class="note" id="bqmsg"></span></div>
 <div class="scroll"><table id="bqTab" class="boq"></table></div>
 
@@ -886,6 +891,10 @@ let PR;try{PR=JSON.parse(localStorage.getItem('eitPrice')||'null')}catch(e){PR=n
 const prSave=()=>{try{localStorage.setItem('eitPrice',JSON.stringify(PR))}catch(e){}};
 const getP=k=>PR[k]||defP(k);
 let BQ=[],BQC='',BQT=0;
+let EXC;try{EXC=JSON.parse(localStorage.getItem('eitBoqMode')||'null')}catch(e){EXC=null}if(!EXC||typeof EXC!=='object')EXC={};
+const excSave=()=>{try{localStorage.setItem('eitBoqMode',JSON.stringify(EXC))}catch(e){}};
+const MODES=[['all','คิดทั้งหมด'],['lab','ค่าแรงเท่านั้น (มีของแล้ว)'],['mat','ค่าวัสดุเท่านั้น'],['none','ไม่คิด']];
+const modeOf=k=>EXC[k]||'all';
 const money=x=>x.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function boqBuild(R){
  const P=brSet(),fcab=$('f_cab').value,mcab=$('m_cab').value,ct=$('bq_ct').value,w=1+(n('bq_w')||0)/100;
@@ -910,24 +919,27 @@ function boqBuild(R){
  const sz=k=>{const a=k.split('|');return a[0]==='g'?9000+(+a[1]):a[0]==='w'||a[0]==='wm'?(Object.keys(CABS).indexOf(a[1])+1)*1000+(+a[a.length-1]):a[0]==='c'?(a[1]==='IMC'?1000:0)+(+a[2]):a[0]==='b'?(+a[1])*10000+(+a[2]):0};
  BQ=order.map(([gk,gl])=>({gl,items:[...g[gk].values()].sort((a,b)=>sz(a.k)-sz(b.k)).map(o=>({...o,q:o.unit==='เมตร'?Math.ceil(o.q):o.q}))})).filter(x=>x.items.length);
 }
-function boqUI(R){boqBuild(R);let i=0,h='<tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ค่าวัสดุ/หน่วย</th><th>ค่าวัสดุรวม</th><th>ค่าแรง/หน่วย</th><th>ค่าแรงรวม</th><th>รวม (บาท)</th></tr>';
- BQ.forEach((gq,gi)=>{h+='<tr class="gh"><th>'+(gi+1)+'</th><th colspan="7" style="text-align:left">'+gq.gl+'</th><th id="bg'+gi+'"></th></tr>';
-  gq.items.forEach((o,j)=>{const p=getP(o.k),id=gi+'_'+j;h+='<tr><td>'+(gi+1)+'.'+(j+1)+'</td><td class="wrap">'+esc(o.lab)+'</td><td>'+fmt(o.q,0)+'</td><td>'+o.unit+'</td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="0" value="'+p[0]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bm'+id+'"></td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="1" value="'+p[1]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bl'+id+'"></td><td id="bt'+id+'"></td></tr>'})});
- if(!BQ.some(g=>g.gl==='สายไฟฟ้า'))h+='<tr><td></td><td colspan="8" class="wrap warn" style="text-align:left">ยังไม่มีรายการสายไฟและท่อ เพราะโครงการยังไม่มีโหลด — เพิ่มโหลดในส่วนที่ 1 "ตู้ย่อยและโหลด" แล้วรายการสาย (จำนวนเมตร และราคาต่อเมตร) จะขึ้นในหมวด "สายไฟฟ้า" อัตโนมัติ</td></tr>';
+function boqUI(R){boqBuild(R);let i=0,h='<tr><th>ลำดับ</th><th>คิดราคา</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ค่าวัสดุ/หน่วย</th><th>ค่าวัสดุรวม</th><th>ค่าแรง/หน่วย</th><th>ค่าแรงรวม</th><th>รวม (บาท)</th></tr>';
+ BQ.forEach((gq,gi)=>{h+='<tr class="gh"><th>'+(gi+1)+'</th><th colspan="8" style="text-align:left">'+gq.gl+'</th><th id="bg'+gi+'"></th></tr>';
+  gq.items.forEach((o,j)=>{const p=getP(o.k),id=gi+'_'+j;const md=modeOf(o.k);h+='<tr id="br'+id+'" class="m-'+md+'"><td>'+(gi+1)+'.'+(j+1)+'</td><td><select class="bmode" data-x="'+o.k+'" aria-label="คิดราคารายการ '+(gi+1)+'.'+(j+1)+'">'+MODES.map(([v,l])=>'<option value="'+v+'"'+(v===md?' selected':'')+'>'+l+'</option>').join('')+'</select></td><td class="wrap">'+esc(o.lab)+'</td><td>'+fmt(o.q,0)+'</td><td>'+o.unit+'</td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="0" value="'+p[0]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bm'+id+'"></td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="1" value="'+p[1]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bl'+id+'"></td><td id="bt'+id+'"></td></tr>'})});
+ if(!BQ.some(g=>g.gl==='สายไฟฟ้า'))h+='<tr><td></td><td colspan="9" class="wrap warn" style="text-align:left">ยังไม่มีรายการสายไฟและท่อ เพราะโครงการยังไม่มีโหลด — เพิ่มโหลดในส่วนที่ 1 "ตู้ย่อยและโหลด" แล้วรายการสาย (จำนวนเมตร และราคาต่อเมตร) จะขึ้นในหมวด "สายไฟฟ้า" อัตโนมัติ</td></tr>';
  h+='<tbody id="bqFoot"></tbody>';$('bqTab').innerHTML=h;boqTot()}
-function boqTot(){let M=0,L=0;const csv=['BOQ งานระบบไฟฟ้า (ประมาณการ) · อ้างอิงตาราง: '+STDN,['ลำดับ','รายการ','จำนวน','หน่วย','ค่าวัสดุ/หน่วย','ค่าวัสดุรวม','ค่าแรง/หน่วย','ค่าแรงรวม','รวม'].join('\t')];
- BQ.forEach((gq,gi)=>{let gs=0;csv.push((gi+1)+'\t'+gq.gl);gq.items.forEach((o,j)=>{const p=getP(o.k),m=o.q*p[0],l=o.q*p[1],id=gi+'_'+j;M+=m;L+=l;gs+=m+l;
-  $('bm'+id).textContent=money(m);$('bl'+id).textContent=money(l);$('bt'+id).textContent=money(m+l);csv.push([(gi+1)+'.'+(j+1),o.lab,o.q,o.unit,p[0],m.toFixed(2),p[1],l.toFixed(2),(m+l).toFixed(2)].join('\t'))});$('bg'+gi).textContent=money(gs)});
+function boqTot(){let M=0,L=0;const csv=['BOQ งานระบบไฟฟ้า (ประมาณการ) · อ้างอิงตาราง: '+STDN,['ลำดับ','รายการ','จำนวน','หน่วย','ค่าวัสดุ/หน่วย','ค่าวัสดุรวม','ค่าแรง/หน่วย','ค่าแรงรวม','รวม','หมายเหตุ'].join('\t')];let XM=0,XL=0;
+ BQ.forEach((gq,gi)=>{let gs=0;csv.push((gi+1)+'\t'+gq.gl);gq.items.forEach((o,j)=>{const md=modeOf(o.k),p=getP(o.k),m0=o.q*p[0],l0=o.q*p[1],m=md==='all'||md==='mat'?m0:0,l=md==='all'||md==='lab'?l0:0,id=gi+'_'+j;XM+=m0-m;XL+=l0-l;M+=m;L+=l;gs+=m+l;
+  $('bm'+id).textContent=money(m);$('bl'+id).textContent=money(l);$('bt'+id).textContent=money(m+l);csv.push([(gi+1)+'.'+(j+1),o.lab,o.q,o.unit,p[0],m.toFixed(2),p[1],l.toFixed(2),(m+l).toFixed(2),md==='all'?'':MODES.find(x=>x[0]===md)[1]].join('\t'))});$('bg'+gi).textContent=money(gs)});
  const f=(n('bq_f')||0)/100,o=(n('bq_o')||0)/100,v=(n('bq_v')||0)/100,F=M*f,sub=M+L+F,OH=sub*o,pre=sub+OH,V=pre*v,T=pre+V;
  const rows=[['รวมค่าวัสดุและค่าแรง',M+L],['ค่าอุปกรณ์ประกอบ (ข้อต่อ หางปลา ตัวยึด ฯลฯ) '+fmt(f*100,0)+'% ของค่าวัสดุ',F],['ค่าดำเนินการและกำไร '+fmt(o*100,0)+'%',OH],['รวมก่อนภาษี',pre],['ภาษีมูลค่าเพิ่ม '+fmt(v*100,0)+'%',V],['รวมทั้งสิ้น',T]];
- $('bqFoot').innerHTML=rows.map((r,i)=>'<tr class="'+(i===5?'gt':'ft')+'"><th colspan="8" style="text-align:right">'+r[0]+'</th><th>'+money(r[1])+'</th></tr>').join('');
- rows.forEach(r=>csv.push(['','','','','','','',r[0],r[1].toFixed(2)].join('\t')));BQC=csv.join('\n');BQT=T;
+ $('bqFoot').innerHTML=rows.map((r,i)=>'<tr class="'+(i===5?'gt':'ft')+'"><th colspan="9" style="text-align:right">'+r[0]+'</th><th>'+money(r[1])+'</th></tr>').join('');
+ rows.forEach(r=>csv.push(['','','','','','','',r[0],r[1].toFixed(2)].join('\t')));BQC=csv.join('\n');BQT=T;if($('sbB'))$('sbB').textContent=money(T);if($('sbB'))$('sbB').textContent=money(T);
+ $('bqX').textContent=XM+XL>0?'ไม่ได้คิดในยอดนี้ (มีของแล้ว/ตัดออก): ค่าวัสดุ '+money(XM)+' · ค่าแรง '+money(XL)+' บาท':'';
  $('bqSum').innerHTML='<div><small>ค่าวัสดุ</small><b>'+money(M)+'</b><span>บาท</span></div><div><small>ค่าแรง</small><b>'+money(L)+'</b><span>บาท</span></div><div><small>รวมก่อนภาษี (รวมอุปกรณ์ประกอบ ค่าดำเนินการ)</small><b>'+money(pre)+'</b><span>บาท</span></div><div><small>รวมทั้งสิ้น รวม VAT</small><b class="acc">'+money(T)+'</b><span>บาท</span></div>'}
+$('bqTab').addEventListener('change',e=>{const el=e.target;if(!el.classList.contains('bmode'))return;const k=el.dataset.x;if(el.value==='all')delete EXC[k];else EXC[k]=el.value;excSave();
+ document.querySelectorAll('#bqTab select.bmode').forEach(x=>{if(x.dataset.x===k){x.value=el.value;x.closest('tr').className='m-'+el.value}});boqTot()});
 $('bqTab').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;const p=getP(k).slice();p[+el.dataset.m]=parseFloat(el.value)||0;PR[k]=p;prSave();
  document.querySelectorAll('#bqTab input[data-k="'+k+'"]').forEach(x=>{x.classList.add('own');if(x!==el)x.value=p[+x.dataset.m]});boqTot()});
 $('boqf').addEventListener('input',e=>{if(e.target.id==='bq_ct'||e.target.id==='bq_w')refresh();else boqTot()});
 $('boqf').addEventListener('submit',e=>e.preventDefault());
-$('bqReset').onclick=()=>{PR={};prSave();refresh();$('bqmsg').textContent='คืนราคาตั้งต้นแล้ว'};
+$('bqReset').onclick=()=>{PR={};prSave();EXC={};excSave();refresh();$('bqmsg').textContent='คืนราคาตั้งต้นแล้ว'};
 $('copyBQ').onclick=async()=>{try{await navigator.clipboard.writeText(BQC);$('bqmsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('bqmsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
 
 const arm=(btn,msgEl,fn)=>{let t=0;btn.onclick=()=>{if(t){clearTimeout(t);t=0;btn.textContent=btn.dataset.l;fn();return}btn.dataset.l=btn.textContent;btn.textContent='กดอีกครั้งเพื่อยืนยัน';t=setTimeout(()=>{t=0;btn.textContent=btn.dataset.l},3000)}};
