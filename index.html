@@ -89,27 +89,86 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 .feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.feed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.big b{font-size:26px}}
+
+:root{--bg2:light-dark(#f2f4f7,#08111b);--card:light-dark(#ffffff,#0f1c2b)}
+body{background:var(--bg2)}
+header.top{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:0 max(2vw,14px);background:var(--panel);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand b{font-size:18px;white-space:nowrap}.brand span{color:#c9d6e4;font-size:14px;white-space:nowrap}
+.std{font-size:12px;color:#c9d6e4;border:1px solid #ffffff40;border-radius:20px;padding:3px 10px;max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:14px 10px 30px;border-right:1px solid var(--line);background:var(--card)}
+.side .ng{font-size:12px;color:var(--mut);margin:16px 10px 6px}.side .ng:first-child{margin-top:4px}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.side a:hover{background:var(--field)}
+.side a i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--field);font-size:13px;font-weight:700;color:var(--mut)}
+.side a.on{background:var(--panel);color:#fff}.side a.on i{background:var(--acc);color:#fff}
+.main{padding:18px clamp(14px,2.4vw,32px) 80px;max-width:1320px;width:100%}
+.vh h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:6px 0 6px;text-wrap:balance}.vh p{margin:0 0 16px;color:var(--mut);max-width:75ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.ct{margin:0 0 10px;font-size:17px}
+.card fieldset{border:0;padding:0;margin:0 0 6px}.card legend{padding:0;margin-bottom:6px}
+.card2{border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.sbar{position:sticky;top:64px;z-index:20;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:18px;box-shadow:0 6px 18px #0b1f4b12}
+body[data-mode=q] .sbar{display:none}
+.sbar .st small{display:block;font-size:12px;color:var(--mut)}.sbar .st b{font-size:19px;white-space:nowrap}.sbar b.bad{color:var(--bad)}.sbar b.ok{color:var(--ok)}
+.wbtn{margin-left:auto;border-radius:22px;font-weight:700}.wbtn.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:var(--bad);color:var(--bad)}.wbtn.ok{color:var(--ok);border-color:var(--ok);background:transparent}
+.wlist{flex-basis:100%;display:grid;gap:4px;max-height:45vh;overflow:auto;padding:6px 0}.wlist button{text-align:left;min-height:40px;font-size:14px;background:var(--field)}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.colR{position:sticky;top:148px}
+.colR .plate{background:var(--card)}
+@media(max-width:1150px){.lay{grid-template-columns:minmax(0,1fr)}.colR{position:static}}
+.lr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);position:relative}
+.lr.open{border-color:var(--panel);box-shadow:0 4px 14px #0b1f4b14}
+.lsum{display:grid;grid-template-columns:28px minmax(0,1fr) auto 14px;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:10px 52px 10px 12px;min-height:58px;border-radius:12px;cursor:pointer}
+.lsum .no{font-weight:700;color:var(--mut)}.nm2{min-width:0}.nm2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm2 small{color:var(--mut);font-size:13px}
+.res{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--field);white-space:nowrap}.pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.pill.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent);white-space:normal}
+.chev::after{content:'';display:block;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-top:-4px}.lr.open .chev::after{transform:rotate(-135deg);margin-top:4px}
+.del{position:absolute;right:8px;top:10px;width:38px;min-height:38px;padding:0;border-radius:50%;background:transparent;border-color:transparent;color:var(--mut);font-size:22px;line-height:1}.del:hover{color:var(--bad);background:var(--field)}
+.led{display:none;padding:0 12px 12px;border-top:1px solid var(--line)}.lr.open .led{display:block}
+.lr .lrow{grid-template-columns:repeat(7,minmax(0,1fr));border:0;padding:12px 0 0}.lr .lrow .no,.lr .lrow [data-del]{display:none}.lr .lrow .hint{grid-column:1/-1}
+@media(max-width:900px){.lr .lrow{grid-template-columns:repeat(3,minmax(0,1fr))}.lr .lrow .nm{grid-column:span 3}}
+@media(max-width:600px){.lsum{grid-template-columns:22px minmax(0,1fr) 14px}.res{grid-column:2/3;grid-row:2;justify-content:flex-start}.lsum .chev{grid-row:1;grid-column:3}}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:12px}
+#v-summary .vh{margin-bottom:6px}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:56px;z-index:25;height:auto;display:flex;gap:4px;overflow-x:auto;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line)}.side .ng{display:none}.side a{flex:none;white-space:nowrap;min-height:40px}.sbar{top:116px}.colR{position:static}.brand span,.std{display:none}}
+.wlist[hidden]{display:none}
+.colR .big b{font-size:clamp(20px,2vw,26px);white-space:normal;overflow-wrap:anywhere}.colR .big div{padding:10px 12px}
+@media(max-width:900px){.sbar{position:static}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<h1>ออกแบบระบบไฟฟ้าอาคาร ตาม วสท. 2564</h1>
-<p>ใส่โหลดของแต่ละตู้ แล้วได้ตั้งแต่ขนาดหม้อแปลง สายเมน ตู้ MDB สายป้อนไปตู้ย่อย ไปจนถึงเบรกเกอร์และสายของทุกลูกย่อย พร้อมแรงดันตกสะสม ใช้ตารางจากมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564</p>
-<nav id="nav"><a href="#project" data-v="project">โปรเจกต์</a><a href="#sizing" data-v="quick">คำนวณด่วน</a></nav>
-</div></header>
+<header class="top"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#e8501c"/><path d="M13.5 3 6 13.5h5L9.8 21 18 10h-5.2z" fill="#fff"/></svg><b>ออกแบบไฟฟ้าอาคาร</b><span>ตามมาตรฐาน วสท. 2564</span></div><span class="std" id="stdBadge" title="ชุดตารางมาตรฐานที่ใช้"></span></header>
+<div class="shell">
+<aside class="side" id="nav" aria-label="เมนู">
+<div class="ng">โปรเจกต์</div>
+<a href="#loads"><i>1</i>ตู้และโหลด</a>
+<a href="#tx"><i>2</i>หม้อแปลง &amp; MDB</a>
+<a href="#summary"><i>3</i>สรุปและไดอะแกรม</a>
+<a href="#boq"><i>4</i>ประมาณราคา BOQ</a>
+<a href="#settings"><i>S</i>ค่าตั้งการออกแบบ</a>
+<div class="ng">เครื่องมือด่วน</div>
+<a href="#sizing"><i>A</i>ขนาดสาย &amp; เบรกเกอร์</a>
+<a href="#conduit"><i>○</i>ท่อร้อยสาย</a>
+<a href="#weld"><i>W</i>สายเชื่อม</a>
+<div class="ng">ข้อมูลอ้างอิง</div>
+<a href="#tables"><i>T</i>ตารางมาตรฐาน</a>
+</aside>
+<main class="main">
+<div class="sbar" id="sbar">
+<div class="st"><small>หม้อแปลง</small><b id="sbK">–</b></div>
+<div class="st"><small>ดีมานด์รวม</small><b id="sbD">–</b></div>
+<div class="st"><small>แรงดันตกสูงสุด</small><b id="sbV">–</b></div>
+<div class="st"><small>BOQ รวม VAT (บาท)</small><b id="sbB">–</b></div>
+<button type="button" class="wbtn" id="sbW">–</button>
+<div class="wlist" id="sbList" hidden></div>
+</div>
 
-<main class="band"><div class="wrap">
-<section id="v-project" class="view">
-<h2 id="pjTitle" style="margin-top:4px">สรุปโครงการ</h2>
-<p class="note" id="pjLead"></p>
-<p class="note" id="pjStd" style="margin-top:-8px"></p>
-<nav class="scroll jump"><a href="#s-panels">1. ตู้และโหลด</a><a href="#s-tx">2. หม้อแปลงและ MDB</a><a href="#s-sum">3. สรุปผลทั้งโครงการ</a><a href="#s-boq">4. BOQ</a><a href="#s-set">ค่าตั้งการออกแบบ</a></nav>
-<div class="tools"><button type="button" class="pri" id="pjRun">คำนวณใหม่ทั้งโครงการ</button><button type="button" id="pjClear">ล้างโครงการทั้งหมด</button><span class="note" id="pjClrMsg"></span></div>
-<div class="scroll sld"><div id="sldBox"><svg id="sld" role="img" aria-label="ไดอะแกรมเส้นเดี่ยว"></svg></div></div>
-
-<h2 id="s-panels">1. ตู้ย่อยและโหลด</h2>
+<section id="v-loads" class="view">
+<div class="vh"><h1>ตู้และโหลด</h1><p>เลือกตู้ แล้วเพิ่มโหลดทีละวงจร แต่ละบรรทัดแสดงผลทันที (เบรกเกอร์ · สาย · แรงดันตกสะสม) กดที่บรรทัดเพื่อแก้ไขรายละเอียด</p></div>
 <div class="chips" id="pchips"></div>
-<form id="pf0" autocomplete="off">
+<div class="lay">
+<div class="colL">
+<div class="card"><h3 class="ct">ข้อมูลตู้</h3><form id="pf0" autocomplete="off">
 <div class="feed">
 <label>ชื่อตู้<input id="p_name"></label>
 <label>ตำแหน่ง/ชั้น<input id="p_fl"></label>
@@ -119,14 +178,17 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 <label>จำนวนชุดสายควบ<select id="p_fk"><option value="">อัตโนมัติ</option><option value="1">1 ชุด</option><option value="2">2 ชุด</option><option value="3">3 ชุด</option><option value="4">4 ชุด</option><option value="5">5 ชุด</option><option value="6">6 ชุด</option><option value="7">7 ชุด</option><option value="8">8 ชุด</option></select></label>
 <div class="tools" style="margin:18px 0 0"><button type="button" id="pDel">ลบตู้นี้</button></div>
 </div>
-</form>
+</form></div>
+<div class="card"><div class="ch"><h3 class="ct">รายการโหลด</h3></div>
 <div id="lrows"></div>
 <div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตารางตู้นี้</button><span class="note" id="copymsg"></span></div>
 <p class="note">เลือก "ประเภท" แล้วใส่จำนวนกับขนาดที่รู้ (BTU, จำนวนดวง, จำนวนจุดเต้ารับ, HP, วัตต์ หรือแอมป์จากป้ายชื่อ) ระบบจะแปลงเป็น kW ให้ ถ้ารู้ kW อยู่แล้วเลือก "กำหนดเอง"</p>
-<h3>ลูกย่อยของตู้นี้</h3>
-<div class="scroll"><table id="ptab"></table></div>
-<div class="grid" style="margin-top:20px">
-<div><h3 style="margin-top:0">สมดุลเฟส</h3><div id="phs"></div></div>
+
+<details class="card2"><summary>ตารางผลลูกย่อยของตู้นี้ (แบบตาราง)</summary><div class="scroll"><table id="ptab"></table></div></details>
+</div>
+</div>
+<div class="colR">
+<div class="card"><h3 class="ct">สมดุลเฟส</h3><div id="phs"></div></div>
 <div class="plate">
 <div class="hd"><b id="fTitle">สายป้อนของตู้</b><span id="fsum"></span></div>
 <div class="big">
@@ -137,9 +199,14 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 </div>
 <ol class="steps" id="fsteps"></ol>
 </div>
-</div>
 
-<h2 id="s-tx">2. หม้อแปลงและตู้ MDB</h2>
+</div>
+</div>
+</section>
+
+<section id="v-tx" class="view">
+<div class="vh"><h1>หม้อแปลงและตู้ MDB</h1><p>รวมโหลดทุกตู้อัตโนมัติ เลือกเงื่อนไขหม้อแปลง สายแรงสูง และสายเมนเข้าตู้ MDB</p></div>
+
 <div class="grid">
 <form id="txf" autocomplete="off">
 <fieldset><legend>โหลดที่หม้อแปลงจ่าย</legend>
@@ -194,7 +261,20 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 </div>
 <p class="note">ขนาดมาตรฐานตามข้อกำหนดหม้อแปลง 3 เฟสของ กฟภ. (50–2,000 kVA) และ 2,500 kVA. %Z อัตโนมัติใช้ค่าทั่วไปตาม IEC 60076-5 ควรแทนด้วยค่าจากป้ายชื่อ. สายเมนเดินสายขนานชุดละท่อ ใช้ตาราง 5-27/5-20 กลุ่ม 2 คูณ C<sub>g</sub> ตามจำนวนชุด (ประมาณ) — ถ้าใช้รางเคเบิลหรือบัสเวย์ให้ตรวจด้วยตารางของวิธีนั้น. ⚠ เกณฑ์ป้องกันด้านแรงสูงอิงตาราง 6-5 ยังไม่ได้ตรวจเทียบต้นฉบับ</p>
 
-<h2 id="s-sum">3. สรุปผลทั้งโครงการ</h2>
+
+</section>
+
+<section id="v-summary" class="view">
+<div class="vh"><h1 id="pjTitle">สรุปโครงการ</h1>
+<p class="note" id="pjLead"></p>
+<p class="note" id="pjStd" style="margin-top:-8px"></p>
+</div>
+<div class="tools"><button type="button" class="pri" id="pjRun">คำนวณใหม่ทั้งโครงการ</button><button type="button" id="pjClear">ล้างโครงการทั้งหมด</button><span class="note" id="pjClrMsg"></span></div>
+
+<div class="scroll sld"><div id="sldBox"><svg id="sld" role="img" aria-label="ไดอะแกรมเส้นเดี่ยว"></svg></div></div>
+
+
+
 <div class="tools"><button type="button" class="pri" id="copyPJ">คัดลอกสรุปทั้งโครงการ (วางใน Excel)</button><button type="button" id="resetL">เริ่มใหม่ด้วยโครงการตัวอย่าง</button><span class="note" id="pjmsg"></span></div>
 <h3>หม้อแปลงและสายเมนเข้าตู้ MDB</h3>
 <div class="scroll"><table id="pjMain"></table></div>
@@ -204,7 +284,12 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 <div id="pjPanels"></div>
 <p class="note">แรงดันตกสะสม = สายเมน + สายป้อน + วงจรย่อย ต้องไม่เกิน 5% (ข้อ 3.6). ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6. โครงการตัวอย่างเป็นอาคารสำนักงาน 2 ชั้นกับห้องเครื่อง ระบบจำโครงการไว้ในเบราว์เซอร์นี้</p>
 
-<h2 id="s-boq">4. ประมาณราคา (BOQ)</h2>
+
+</section>
+
+<section id="v-boq" class="view">
+<div class="vh"><h1>ประมาณราคา (BOQ)</h1></div>
+
 <p class="note">ปริมาณถอดจากผลออกแบบด้านบนอัตโนมัติ ราคาต่อหน่วยแก้ได้ในตาราง ระบบจำไว้ในเบราว์เซอร์นี้. ค่าแรงสายไฟและท่อตั้งต้นจากบัญชีค่าแรงงานกรมบัญชีกลาง (ว 480 ลงวันที่ 26 มิ.ย. 2569). ค่าวัสดุเป็นราคาประมาณการคร่าวๆ — ควรแทนด้วยใบเสนอราคาจริง</p>
 <form id="boqf" autocomplete="off"><div class="feed">
 <label>เผื่อสายเสีย/ปลายสาย (%)<input id="bq_w" type="number" value="10" min="0" max="50"></label>
@@ -218,9 +303,12 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 <div class="tools"><button type="button" class="pri" id="copyBQ">คัดลอก BOQ (วางใน Excel)</button><span class="note" id="bqmsg"></span></div>
 <div class="scroll"><table id="bqTab" class="boq"></table></div>
 
-<details id="s-set">
-<summary><b>ค่าตั้งการออกแบบ</b> — ชนิดสาย การติดตั้ง อุณหภูมิ แรงดันตก (ใช้ทั้งโครงการ)</summary>
-<form id="pfS" autocomplete="off" style="padding:0 14px 6px">
+
+</section>
+
+<section id="v-settings" class="view">
+<div class="vh"><h1>ค่าตั้งการออกแบบ</h1><p>ใช้กับทุกตู้ในโครงการ: ชนิดสาย วิธีติดตั้ง อุณหภูมิ และแรงดันตกที่ยอมให้</p></div>
+<div class="card"><form id="pfS" autocomplete="off">
 <fieldset><legend>วงจรย่อย</legend>
 <div class="feed">
 <label>ชนิดสาย<select id="p_cab"></select></label>
@@ -238,11 +326,9 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 <label>การติดตั้งสายป้อน<select id="f_grp"></select></label>
 <label class="chk" style="margin-top:28px"><input id="f_cont" type="checkbox" checked>คิดเป็นโหลดต่อเนื่อง (×1.25)</label>
 </div></fieldset>
-</form>
-</details>
+</form></div>
 </section>
 
-<nav class="chips" id="qnav"><a href="#sizing">ขนาดสายและเบรกเกอร์</a><a href="#conduit">ท่อร้อยสาย</a><a href="#weld">สายเชื่อม</a><a href="#tables">ตารางมาตรฐาน (แก้ไขได้)</a></nav>
 <section id="v-sizing" class="view">
 <div class="grid">
 <form id="f" autocomplete="off">
@@ -385,7 +471,8 @@ ol.steps{padding:12px 16px 12px 36px;margin:0}.plate.stale{opacity:.45;transitio
 </ul>
 </section>
 
-</div></main>
+
+</main></div>
 
 <script>
 {
@@ -622,9 +709,11 @@ function projCalc(){
 const inp=(f,v,lab,dis,extra)=>'<label>'+lab+'<input data-f="'+f+'" type="number" step="any" min="0" value="'+(v==null?'':esc(v))+'"'+(dis?' disabled':'')+(extra||'')+'></label>';
 function pselUI(){const p=PJ.panels[PJ.cur];$('pchips').innerHTML=PJ.panels.map((q,i)=>'<button type="button" data-p="'+i+'"'+(i===PJ.cur?' class="on" aria-pressed="true"':'')+'>'+esc(q.n)+' <small>'+esc(q.fl)+'</small></button>').join('')+'<button type="button" id="pAdd">+ เพิ่มตู้</button>';
  $('p_fs').innerHTML=szOpts(p.fs,'อัตโนมัติ');$('p_fk').value=p.fk||'';$('p_name').value=p.n;$('p_fl').value=p.fl;$('p_len').value=p.len;$('p_df').value=p.df;$('fTitle').textContent='สายป้อน MDB → '+p.n}
+const OPEN=new Set();
 function rowsUI(){
+if(!LD.length){$('lrows').innerHTML='<div class="empty">ยังไม่มีโหลดในตู้นี้ — กด "+ เพิ่มโหลด" ด้านล่าง</div>';return}
 $('lrows').innerHTML=LD.map((r,i)=>{const t=TY[r[7]]?r[7]:'custom',T=TY[t],K=kwOf(r);
-return '<div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
+return '<div class="lr'+(OPEN.has(i)?' open':'')+'" data-i="'+i+'"><button type="button" class="lsum" data-tog aria-expanded="'+OPEN.has(i)+'"><span class="no">'+(i+1)+'</span><span class="nm2"><b>'+esc(r[0])+'</b></span><span class="res"></span><span class="chev"></span></button><button type="button" class="del" data-del aria-label="ลบโหลด '+(i+1)+'">×</button><div class="led"><div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
 '<label class="nm">ชื่อโหลด<input data-f="0" value="'+esc(r[0])+'"></label>'+
 '<label>ประเภท<select data-f="7">'+Object.keys(TY).map(k=>'<option value="'+k+'"'+(k===t?' selected':'')+'>'+TY[k].n+'</option>').join('')+'</select></label>'+
 '<label>ระบบ<select data-f="1"><option value="1"'+(r[1]==1?' selected':'')+'>1φ</option><option value="3"'+(r[1]==3?' selected':'')+'>3φ</option></select></label>'+
@@ -636,7 +725,7 @@ return '<div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
 (T.x?inp(10,r[10],T.x):inp(10,'','–',1))+
 (t==='custom'?inp(2,r[2],'kW'):'<label>kW (คำนวณ)<input data-kw readonly tabindex="-1" value="'+fmt(K.kw,3)+'"></label>')+
 inp(3,r[3],'PF',0,' max="1"')+inp(5,r[5],'ยาว (m)')+
-'<span class="hint">'+K.h+'</span></div>'}).join('');
+'<span class="hint">'+K.h+'</span></div></div></div>'}).join('');
 }
 $('lrows').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.closest('.lrow');if(f==null||!row)return;const r=LD[+row.dataset.i];
  if(f==='7'){const T=TY[el.value];if(el.value==='custom'){r[2]=+kwOf(r).kw.toFixed(3)||r[2]||1}else{r[8]=1;r[9]=T.sd;r[10]=T.xd;r[3]=T.pf;r[4]=T.c;r[1]=T.p;if(T.p===3)r[6]='A'}r[7]=el.value;save();rowsUI();refresh();return}
@@ -644,13 +733,14 @@ $('lrows').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.
  if(f==='1'){if(r[1]===3)r[6]='A';save();rowsUI();refresh();return}
  const K=kwOf(r),kwel=row.querySelector('[data-kw]');if(kwel)kwel.value=fmt(K.kw,3);row.querySelector('.hint').textContent=K.h;
  save();refresh()});
-$('lrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;LD.splice(+e.target.closest('.lrow').dataset.i,1);save();rowsUI();refresh()});
-$('addL').onclick=()=>{LD.push(['โหลดใหม่',1,0,0.85,1,20,'A','ac',1,12000,11]);save();rowsUI();refresh();const q=$('lrows').querySelectorAll('.lrow [data-f="0"]');q[q.length-1]?.select()};
+$('lrows').addEventListener('click',e=>{const tg=e.target.closest('[data-tog]');if(tg){const row=tg.closest('.lr'),i=+row.dataset.i,o=!OPEN.has(i);o?OPEN.add(i):OPEN.delete(i);row.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);if(o)row.querySelector('.led input,.led select')?.focus({preventScroll:true});return}
+ const del=e.target.closest('[data-del]');if(!del)return;LD.splice(+del.closest('.lr').dataset.i,1);OPEN.clear();save();rowsUI();refresh()});
+$('addL').onclick=()=>{OPEN.add(LD.length);LD.push(['โหลดใหม่',1,0,0.85,1,20,'A','ac',1,12000,11]);save();rowsUI();refresh();const q=$('lrows').querySelectorAll('.lrow [data-f="0"]');q[q.length-1]?.select()};
 $('resetL').onclick=()=>{PJ=SAMPLEPJ();LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
 $('pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='pAdd'){PJ.panels.push({n:'LP-'+(PJ.panels.length+1),fl:'ชั้น '+PJ.panels.length,len:30,df:100,loads:[['แสงสว่าง',1,0,0.9,1,25,'A','light',20,18]]});PJ.cur=PJ.panels.length-1}
  else PJ.cur=+b.dataset.p;
- LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh();if(b.id==='pAdd')$('p_name').select()});
+ LD=PJ.panels[PJ.cur].loads;OPEN.clear();save();pselUI();rowsUI();refresh();if(b.id==='pAdd')$('p_name').select()});
 ['p_name','p_fl','p_len','p_df','p_fs','p_fk'].forEach(id=>$(id).addEventListener('input',()=>{const p=PJ.panels[PJ.cur];p.fs=$('p_fs').value;p.fk=$('p_fk').value;p.n=$('p_name').value;p.fl=$('p_fl').value;p.len=parseFloat($('p_len').value)||0;p.df=parseFloat($('p_df').value)||100;
  const o=$('pchips').querySelector('[data-p="'+PJ.cur+'"]');if(o)o.innerHTML=esc(p.n)+' <small>'+esc(p.fl)+'</small>';$('fTitle').textContent='สายป้อน MDB → '+p.n;save();refresh()}));
 $('pDel').onclick=()=>{if(PJ.panels.length<2){$('copymsg').textContent='ต้องมีอย่างน้อย 1 ตู้';return}PJ.panels.splice(PJ.cur,1);PJ.cur=0;LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
@@ -744,7 +834,7 @@ function projUI(R){
    const tot=up+d.pc;csv.push([i+1,x.r[0],x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.In,wireTxt(d).replace(/×/g,'x'),d.G,condTxt(d),fmt(tot,2)].join('\t'));
    return '<tr><td>'+(i+1)+'</td><td>'+esc(x.r[0])+'</td><td>'+x.phl+'</td><td>'+fmt(x.VA/1000,2)+'</td><td>'+fmt(x.IB)+'</td><td>'+d.In+' A'+(x.p3?' 3P':' 1P')+'</td><td>'+wireTxt(d)+(d.fixed?' ✎':'')+'</td><td>'+d.G+' mm²</td><td>'+condTxt(d)+'</td><td class="'+(tot<=5&&!d.warn.length?'o':'x')+'">'+fmt(tot,2)+'%'+(d.warn.length?' ⚠ '+d.warn.join('; '):'')+'</td></tr>'}).join('');
   return '<details'+(pi===0?' open':'')+'><summary><b>'+esc(c.p.n)+'</b> · '+esc(c.p.fl)+' · '+c.cs.length+' วงจร · '+fmt(c.totVA/1000,2)+' kVA · เมน '+(c.fd.err?'–':c.fd.In+' A')+' · สาย '+cabTxt(brSet().t)+' '+GRP[brSet().g].split(' — ')[0]+'</summary><div class="scroll"><table><tr><th>#</th><th>โหลด</th><th>ระบบ/เฟส</th><th>kVA</th><th>I<sub>B</sub> (A)</th><th>เบรกเกอร์</th><th>สาย</th><th>สายดิน</th><th>ท่อ</th><th>VD สะสม</th></tr>'+body+'</table></div></details>'}).join('');
- PCSV=['สรุปโครงการ · อ้างอิงตาราง: '+STDN,''].concat(csv).join('\n');$('pjStd').textContent='คำนวณจากตาราง: '+STDN;
+ PCSV=['สรุปโครงการ · อ้างอิงตาราง: '+STDN,''].concat(csv).join('\n');$('pjStd').textContent='คำนวณจากตาราง: '+STDN;$('stdBadge').textContent=STDN;
  $('pjTitle').textContent=R.K?'โครงการนี้ใช้หม้อแปลง '+fmt(R.K,0)+' kVA · แรงดันตกสูงสุด '+fmt(worst,2)+'%':'สรุปโครงการ';
  drawSLD(R);
 }
@@ -795,7 +885,7 @@ function defP(k){const a=k.split('|');
 let PR;try{PR=JSON.parse(localStorage.getItem('eitPrice')||'null')}catch(e){PR=null}if(!PR||typeof PR!=='object')PR={};
 const prSave=()=>{try{localStorage.setItem('eitPrice',JSON.stringify(PR))}catch(e){}};
 const getP=k=>PR[k]||defP(k);
-let BQ=[],BQC='';
+let BQ=[],BQC='',BQT=0;
 const money=x=>x.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function boqBuild(R){
  const P=brSet(),fcab=$('f_cab').value,mcab=$('m_cab').value,ct=$('bq_ct').value,w=1+(n('bq_w')||0)/100;
@@ -823,6 +913,7 @@ function boqBuild(R){
 function boqUI(R){boqBuild(R);let i=0,h='<tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ค่าวัสดุ/หน่วย</th><th>ค่าวัสดุรวม</th><th>ค่าแรง/หน่วย</th><th>ค่าแรงรวม</th><th>รวม (บาท)</th></tr>';
  BQ.forEach((gq,gi)=>{h+='<tr class="gh"><th>'+(gi+1)+'</th><th colspan="7" style="text-align:left">'+gq.gl+'</th><th id="bg'+gi+'"></th></tr>';
   gq.items.forEach((o,j)=>{const p=getP(o.k),id=gi+'_'+j;h+='<tr><td>'+(gi+1)+'.'+(j+1)+'</td><td class="wrap">'+esc(o.lab)+'</td><td>'+fmt(o.q,0)+'</td><td>'+o.unit+'</td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="0" value="'+p[0]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bm'+id+'"></td><td><input type="number" min="0" step="any" data-k="'+o.k+'" data-m="1" value="'+p[1]+'"'+(PR[o.k]?' class="own"':'')+'></td><td id="bl'+id+'"></td><td id="bt'+id+'"></td></tr>'})});
+ if(!BQ.some(g=>g.gl==='สายไฟฟ้า'))h+='<tr><td></td><td colspan="8" class="wrap warn" style="text-align:left">ยังไม่มีรายการสายไฟและท่อ เพราะโครงการยังไม่มีโหลด — เพิ่มโหลดในส่วนที่ 1 "ตู้ย่อยและโหลด" แล้วรายการสาย (จำนวนเมตร และราคาต่อเมตร) จะขึ้นในหมวด "สายไฟฟ้า" อัตโนมัติ</td></tr>';
  h+='<tbody id="bqFoot"></tbody>';$('bqTab').innerHTML=h;boqTot()}
 function boqTot(){let M=0,L=0;const csv=['BOQ งานระบบไฟฟ้า (ประมาณการ) · อ้างอิงตาราง: '+STDN,['ลำดับ','รายการ','จำนวน','หน่วย','ค่าวัสดุ/หน่วย','ค่าวัสดุรวม','ค่าแรง/หน่วย','ค่าแรงรวม','รวม'].join('\t')];
  BQ.forEach((gq,gi)=>{let gs=0;csv.push((gi+1)+'\t'+gq.gl);gq.items.forEach((o,j)=>{const p=getP(o.k),m=o.q*p[0],l=o.q*p[1],id=gi+'_'+j;M+=m;L+=l;gs+=m+l;
@@ -830,7 +921,7 @@ function boqTot(){let M=0,L=0;const csv=['BOQ งานระบบไฟฟ้�
  const f=(n('bq_f')||0)/100,o=(n('bq_o')||0)/100,v=(n('bq_v')||0)/100,F=M*f,sub=M+L+F,OH=sub*o,pre=sub+OH,V=pre*v,T=pre+V;
  const rows=[['รวมค่าวัสดุและค่าแรง',M+L],['ค่าอุปกรณ์ประกอบ (ข้อต่อ หางปลา ตัวยึด ฯลฯ) '+fmt(f*100,0)+'% ของค่าวัสดุ',F],['ค่าดำเนินการและกำไร '+fmt(o*100,0)+'%',OH],['รวมก่อนภาษี',pre],['ภาษีมูลค่าเพิ่ม '+fmt(v*100,0)+'%',V],['รวมทั้งสิ้น',T]];
  $('bqFoot').innerHTML=rows.map((r,i)=>'<tr class="'+(i===5?'gt':'ft')+'"><th colspan="8" style="text-align:right">'+r[0]+'</th><th>'+money(r[1])+'</th></tr>').join('');
- rows.forEach(r=>csv.push(['','','','','','','',r[0],r[1].toFixed(2)].join('\t')));BQC=csv.join('\n');
+ rows.forEach(r=>csv.push(['','','','','','','',r[0],r[1].toFixed(2)].join('\t')));BQC=csv.join('\n');BQT=T;
  $('bqSum').innerHTML='<div><small>ค่าวัสดุ</small><b>'+money(M)+'</b><span>บาท</span></div><div><small>ค่าแรง</small><b>'+money(L)+'</b><span>บาท</span></div><div><small>รวมก่อนภาษี (รวมอุปกรณ์ประกอบ ค่าดำเนินการ)</small><b>'+money(pre)+'</b><span>บาท</span></div><div><small>รวมทั้งสิ้น รวม VAT</small><b class="acc">'+money(T)+'</b><span>บาท</span></div>'}
 $('bqTab').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;const p=getP(k).slice();p[+el.dataset.m]=parseFloat(el.value)||0;PR[k]=p;prSave();
  document.querySelectorAll('#bqTab input[data-k="'+k+'"]').forEach(x=>{x.classList.add('own');if(x!==el)x.value=p[+x.dataset.m]});boqTot()});
@@ -840,10 +931,30 @@ $('bqReset').onclick=()=>{PR={};prSave();refresh();$('bqmsg').textContent='ค�
 $('copyBQ').onclick=async()=>{try{await navigator.clipboard.writeText(BQC);$('bqmsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('bqmsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
 
 const arm=(btn,msgEl,fn)=>{let t=0;btn.onclick=()=>{if(t){clearTimeout(t);t=0;btn.textContent=btn.dataset.l;fn();return}btn.dataset.l=btn.textContent;btn.textContent='กดอีกครั้งเพื่อยืนยัน';t=setTimeout(()=>{t=0;btn.textContent=btn.dataset.l},3000)}};
-arm($('pjClear'),null,()=>{PJ={cur:0,panels:[{n:'LP-1',fl:'ชั้น 1',len:20,df:100,loads:[]}]};LD=PJ.panels[0].loads;TX=[];save();txSave();pselUI();rowsUI();txRows();refresh();$('pjClrMsg').textContent='ล้างแล้ว — เริ่มเพิ่มโหลดในส่วนที่ 1';location.hash='#s-panels'});
+arm($('pjClear'),null,()=>{PJ={cur:0,panels:[{n:'LP-1',fl:'ชั้น 1',len:20,df:100,loads:[]}]};LD=PJ.panels[0].loads;TX=[];save();txSave();pselUI();rowsUI();txRows();refresh();$('pjClrMsg').textContent='ล้างแล้ว — เริ่มเพิ่มโหลดในส่วนที่ 1';location.hash='#loads'});
 $('pjRun').onclick=()=>{refresh();$('pjClrMsg').textContent='คำนวณใหม่แล้ว '+new Date().toLocaleTimeString('th-TH')};
 ['p_cab','f_cab','m_cab'].forEach((id,i)=>$(id).innerHTML=cabOpts(i?'cv1':'iec01'));['p_grp','f_grp','m_grp'].forEach(id=>$(id).innerHTML=grpOpts(2));
-function refresh(){const R=projCalc();panelUI(R);txUI(R);projUI(R);boqUI(R)}
+function rowSum(R){const c=R.pcs[PJ.cur];if(!c)return;const up=(R.mpc||0)+(c.fd.err?0:c.fd.pc);
+ document.querySelectorAll('#lrows .lr').forEach(el=>{const i=+el.dataset.i,x=c.cs[i];if(!x)return;const r=x.r,d=x.d,T=TY[r[7]]||TY.custom;
+  el.querySelector('.nm2').innerHTML='<b>'+esc(r[0]||'ไม่มีชื่อ')+'</b><small>'+T.n+' · '+fmt(x.VA/1000,2)+' kVA · '+x.phl+'</small>';
+  let h;if(d.err)h='<span class="pill bad">'+esc(d.err)+'</span>';else{const tot=up+d.pc,bad=tot>5||d.warn.length;
+   h='<span class="pill">'+d.In+' A '+(x.p3?'3P':'1P')+'</span><span class="pill">'+wireTxt(d)+(d.fixed?' ✎':'')+'</span><span class="pill '+(bad?'bad':'ok')+'" title="'+esc(d.warn.join('; '))+'">VD '+fmt(tot,2)+'%'+(d.warn.length?' ⚠':'')+'</span>'}
+  el.querySelector('.res').innerHTML=h})}
+function sbarUI(R){$('sbK').textContent=R.K?fmt(R.K,0)+' kVA':'–';$('sbD').textContent=fmt(R.dem||0,1)+' kVA';
+ const W=[];let worst=0;
+ R.pcs.forEach((c,pi)=>{const up=(R.mpc||0)+(c.fd.err?0:c.fd.pc);
+  if(c.fd.err&&c.cs.length)W.push([pi,-1,c.p.n+' สายป้อน: '+c.fd.err]);else if(c.fd.warn&&c.fd.warn.length)W.push([pi,-1,c.p.n+' สายป้อน: '+c.fd.warn.join('; ')]);
+  c.cs.forEach((x,i)=>{const d=x.d,nm=c.p.n+' · '+(i+1)+'. '+x.r[0];if(d.err){W.push([pi,i,nm+': '+d.err]);return}const t=up+d.pc;worst=Math.max(worst,t);
+   if(t>5)W.push([pi,i,nm+': แรงดันตกสะสม '+fmt(t,2)+'% เกิน 5%']);if(d.warn.length)W.push([pi,i,nm+': '+d.warn.join('; ')])})});
+ if(R.mcErr)W.push([-1,-1,'สายเมน: '+R.mcErr]);if(R.mc&&R.mc.warn&&R.mc.warn.length)W.push([-1,-1,'สายเมน: '+R.mc.warn.join('; ')]);if(R.hv&&R.hv.err)W.push([-1,-1,'สายแรงสูง: '+R.hv.err]);
+ $('sbV').textContent=fmt(worst,2)+'%';$('sbV').className=worst>5?'bad':worst>0?'ok':'';$('sbB').textContent=money(BQT||0);
+ $('sbW').textContent=W.length?'⚠ '+W.length+' จุดต้องตรวจ':'✓ ผ่านทุกจุด';$('sbW').className='wbtn '+(W.length?'bad':'ok');$('sbW').setAttribute('aria-expanded',!$('sbList').hidden);
+ $('sbList').innerHTML=W.length?W.map(w=>'<button type="button" data-p="'+w[0]+'" data-r="'+w[1]+'">'+esc(w[2])+'</button>').join(''):'<p class="note">ไม่มีจุดที่ต้องแก้</p>'}
+$('sbW').onclick=()=>{$('sbList').hidden=!$('sbList').hidden;$('sbW').setAttribute('aria-expanded',!$('sbList').hidden)};
+$('sbList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p,r=+b.dataset.r;$('sbList').hidden=true;
+ if(p<0){location.hash='#tx';return}PJ.cur=p;LD=PJ.panels[p].loads;OPEN.clear();if(r>=0)OPEN.add(r);save();pselUI();rowsUI();refresh();
+ if(location.hash!=='#loads')location.hash='#loads';setTimeout(()=>{const el=document.querySelector('#lrows .lr[data-i="'+r+'"]')||$('v-loads');el.scrollIntoView&&el.scrollIntoView({block:'center'})},60)};
+function refresh(){const R=projCalc();panelUI(R);txUI(R);projUI(R);boqUI(R);rowSum(R);sbarUI(R)}
 pselUI();rowsUI();txRows();
 
 // conduit view
@@ -911,15 +1022,12 @@ $('stdImp').onclick=()=>{try{const o=JSON.parse($('stdTxt').value);applyStd(o.da
 $('stdReset').onclick=()=>{applyStd(DEF);STDN=DEFN;stdSave();stdUI();recalcAll();$('stdMsg').textContent='คืนค่าตั้งต้นแล้ว'};
 
 // routing
-function route(){const h=(location.hash||'#project').slice(1);const quick=['sizing','conduit','weld','tables'];
- if(!quick.includes(h)&&h!=='project'){if(!$('v-project').classList.contains('on'))show('project');return}
- show(h)}
-function show(id){const quick=['sizing','conduit','weld','tables'].includes(id);
- document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
- $('qnav').style.display=quick?'flex':'none';
- document.querySelectorAll('#qnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(quick?'quick':'project')));
- if(id==='project'&&lastR)drawSLD(lastR)}
+const PV=['loads','tx','summary','boq','settings'],QV=['sizing','conduit','weld','tables'];
+function route(){let h=(location.hash||'#loads').slice(1);if(h==='project')h='summary';if(!PV.includes(h)&&!QV.includes(h))h=document.querySelector('.view.on')?.id.slice(2)||'loads';show(h)}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
+ document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.body.dataset.mode=PV.includes(id)?'p':'q';try{window.scrollTo(0,0)}catch(e){}
+ if(id==='summary'&&lastR)drawSLD(lastR)}
 addEventListener('hashchange',route);
 stdUI();route();calc();ctab();mix();refresh();wcalc();
 }
