@@ -183,7 +183,7 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 </div>
 
 <section id="v-projects" class="view">
-<div class="vh"><h1>โปรเจกต์ทั้งหมด</h1><p>สร้างโปรเจกต์ใหม่ เปิดงานเดิม เปลี่ยนชื่อ ทำสำเนา หรือส่งต่อให้ทีม ทุกโปรเจกต์บันทึกอัตโนมัติ พร้อมค่าตั้งการออกแบบของแต่ละงาน และราคา BOQ</p><p class="note">☁ เข้าสู่ระบบด้วยบัญชี Google แล้วโปรเจกต์และราคา BOQ จะเก็บใน Firebase ของคุณเอง เปิดจากโทรศัพท์หรือคอมฯ เครื่องไหนก็เห็นชุดเดียวกัน</p><div class="card" style="margin-top:10px"><p class="note" id="fbWho" style="margin:0 0 8px"></p><div class="tools" style="margin:0"><button type="button" class="pri" id="fbIn" hidden>เข้าสู่ระบบด้วย Google</button><button type="button" id="fbOut" hidden>ออกจากระบบ</button></div><details style="margin-top:10px"><summary>ตั้งค่า Firebase (ทำครั้งเดียว)</summary><p class="note">วาง firebaseConfig จาก Firebase console → Project settings → Your apps → SDK setup (วางทั้งก้อนได้เลย)</p><textarea id="fbCfgTxt" rows="7" style="width:100%" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea><div class="tools"><button type="button" class="pri" id="fbSave">บันทึกค่า</button></div><p class="note" id="fbMsg"></p></details></div><p class="note" hidden></p></div>
+<div class="vh"><h1>โปรเจกต์ทั้งหมด</h1><p>สร้างโปรเจกต์ใหม่ เปิดงานเดิม เปลี่ยนชื่อ ทำสำเนา หรือส่งต่อให้ทีม ทุกโปรเจกต์บันทึกอัตโนมัติ พร้อมค่าตั้งการออกแบบของแต่ละงาน และราคา BOQ</p><p class="note">☁ เข้าสู่ระบบด้วยบัญชี Google แล้วโปรเจกต์และราคา BOQ จะเก็บใน Firebase ของคุณเอง เปิดจากโทรศัพท์หรือคอมฯ เครื่องไหนก็เห็นชุดเดียวกัน</p><div class="card" style="margin-top:10px"><p class="note" id="fbWho" style="margin:0 0 8px"></p><div class="tools" style="margin:0"><button type="button" class="pri" id="fbIn" hidden>เข้าสู่ระบบด้วย Google</button><button type="button" id="fbOut" hidden>ออกจากระบบ</button></div><details id="fbCfgBox" style="margin-top:10px"><summary>ตั้งค่า Firebase (ทำครั้งเดียว)</summary><p class="note">วาง firebaseConfig จาก Firebase console → Project settings → Your apps → SDK setup (วางทั้งก้อนได้เลย)</p><textarea id="fbCfgTxt" rows="7" style="width:100%" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea><div class="tools"><button type="button" class="pri" id="fbSave">บันทึกค่า</button></div><p class="note" id="fbMsg"></p></details></div><p class="note" hidden></p></div>
 <form class="card newpj" id="newPj" autocomplete="off"><h3 class="ct">สร้างโปรเจกต์ใหม่</h3>
 <div class="np"><label>ชื่อโปรเจกต์<input id="npName" placeholder="เช่น อาคารสำนักงาน 5 ชั้น บางนา" maxlength="80" required></label>
 <label>เริ่มจาก<select id="npTpl"><option value="blank">โปรเจกต์ว่าง (1 ตู้)</option><option value="sample">โครงการตัวอย่าง</option></select></label>
@@ -1302,7 +1302,7 @@ function projInit(){DEFF=fGet();PL=LS.get('eitProjects',null);if(PL&&!PL.del)PL.
 /* ---------- ซิงก์ข้ามอุปกรณ์ด้วย Firebase (Google sign-in + Firestore) ----------
    ใส่ค่า firebaseConfig ของโปรเจกต์ Firebase ของคุณตรงนี้ (คัดลอกจาก Firebase console → Project settings → Your apps)
    หรือปล่อย null ไว้ แล้ววางค่าในหน้า "โปรเจกต์" → "ตั้งค่า Firebase" ก็ได้ */
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={apiKey:"AIzaSyClnc8juSRBMaX8Vh7Vbw0gNy-8vRlF2gs",authDomain:"eit-calc.firebaseapp.com",projectId:"eit-calc",storageBucket:"eit-calc.firebasestorage.app",messagingSenderId:"343228146114",appId:"1:343228146114:web:abf414c3bb5f0732e7b65b",measurementId:"G-8DFS8QQQ8G"};
 const FBV='10.14.1';
 const CL={col:null,ready:false,idx:{list:[],del:{}},busy:Promise.resolve(),dirty:new Set(),idxDirty:false,t:0,prDirty:false};
 function clSt(s,txt,tip){const e=$('cloudSt');if(!e)return;e.dataset.s=s;e.textContent=txt;e.title=tip||txt}
@@ -1373,7 +1373,7 @@ async function clInit(){const cfg=fbCfg();fbUI();
  }catch(e){clErr(e)}}
 async function fbSignIn(){if(!FBA)return;const p=new firebase.auth.GoogleAuthProvider();
  try{await FBA.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(p);else clSt('err','☁ เข้าระบบไม่ได้',(e&&e.code)||'เข้าสู่ระบบไม่สำเร็จ')}}
-function fbUI(u){const w=$('fbWho');if(!w)return;const has=!!fbCfg();$('fbOut').hidden=!u;$('fbIn').hidden=!has||!!u;
+function fbUI(u){const w=$('fbWho');if(!w)return;const bx=$('fbCfgBox');if(bx)bx.hidden=!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey);const has=!!fbCfg();$('fbOut').hidden=!u;$('fbIn').hidden=!has||!!u;
  w.textContent=!has?'ยังไม่ได้ตั้งค่า Firebase — โปรเจกต์เก็บในเครื่องนี้เท่านั้น':u?'เข้าสู่ระบบเป็น '+(u.email||u.uid)+' — โปรเจกต์ซิงก์ทุกเครื่องที่ใช้บัญชีนี้':'ยังไม่ได้เข้าสู่ระบบ — โปรเจกต์เก็บในเครื่องนี้เท่านั้น'}
 $('cloudSt').addEventListener('click',()=>{if(FBA&&!FBA.currentUser)fbSignIn();else if(!fbCfg())location.hash='#projects'});
 $('fbIn').onclick=fbSignIn;
