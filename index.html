@@ -63,15 +63,21 @@ th{background:var(--field)}
 .view{display:none}.view.on{display:block}
 h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 .mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px;gap:8px;align-items:end;margin-bottom:8px}
-.lrow{display:grid;grid-template-columns:28px minmax(0,2.2fr) 84px repeat(3,minmax(0,1fr)) 92px 80px 44px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
-.lrow label{margin:0;font-size:12px}.lrow .no{font-weight:700;padding-bottom:12px}
+.lrow{display:grid;grid-template-columns:28px repeat(6,minmax(0,1fr)) 44px;gap:6px 8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.lrow label{margin:0;font-size:12px}.lrow .no{font-weight:700;grid-row:span 3;align-self:start;padding-top:24px}
+.lrow .nm{grid-column:span 2}
 .lrow input,.lrow select{padding:6px 8px}
+.lrow input[readonly]{background:transparent;font-weight:700}
+.lrow input:disabled{opacity:.35}
 .lrow .chk{font-size:13px;padding-bottom:10px}
-@media(max-width:900px){.lrow{grid-template-columns:28px repeat(3,minmax(0,1fr))}.lrow .nm{grid-column:span 3}.lrow .no{grid-row:span 3}}
+.lrow .hint{grid-column:2/-1;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.lrow{grid-template-columns:24px repeat(3,minmax(0,1fr))}.lrow .no{grid-row:span 7}.lrow .nm{grid-column:span 3}.lrow [data-del]{grid-column:4}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .ph{display:grid;grid-template-columns:40px minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:14px}
 .ph .bar{margin:0}
 td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
+details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px}summary{padding:12px 14px;cursor:pointer;min-height:44px}details .scroll{padding:0 10px 10px}
+.sld{border:1px solid var(--line);border-radius:12px;margin:8px 0}#sld text{font-family:inherit}
 .feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.feed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.big b{font-size:26px}}
@@ -79,9 +85,9 @@ td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>คำนวณสายไฟ เบรกเกอร์ และท่อร้อยสาย ตาม วสท. 2564</h1>
-<p>ใส่โหลด ระยะทาง และลักษณะการติดตั้ง แล้วได้ขนาดเบรกเกอร์ ขนาดสาย สายดิน ขนาดท่อ แรงดันตก และระยะเดินสายสูงสุด ใช้ตารางจากมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564</p>
-<nav id="nav"><a href="#sizing">ออกแบบวงจร</a><a href="#panel">ตารางโหลด</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
+<h1>ออกแบบระบบไฟฟ้าอาคาร ตาม วสท. 2564</h1>
+<p>ใส่โหลดของแต่ละตู้ แล้วได้ตั้งแต่ขนาดหม้อแปลง สายเมน ตู้ MDB สายป้อนไปตู้ย่อย ไปจนถึงเบรกเกอร์และสายของทุกลูกย่อย พร้อมแรงดันตกสะสม ใช้ตารางจากมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564</p>
+<nav id="nav"><a href="#project">สรุปโครงการ</a><a href="#panel">ตารางโหลด</a><a href="#tx">หม้อแปลง &amp; MDB</a><a href="#sizing">วงจรเดี่ยว</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -140,10 +146,33 @@ td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 </div>
 </section>
 
+<section id="v-project" class="view">
+<h2 id="pjTitle">สรุปโครงการ</h2>
+<p class="note" id="pjLead"></p>
+<div class="scroll sld"><div id="sldBox"><svg id="sld" role="img" aria-label="ไดอะแกรมเส้นเดี่ยว"></svg></div></div>
+<div class="tools"><button type="button" class="pri" id="copyPJ">คัดลอกสรุปทั้งโครงการ (วางใน Excel)</button><span class="note" id="pjmsg"></span></div>
+<h3>1. หม้อแปลงและสายเมนเข้าตู้ MDB</h3>
+<div class="scroll"><table id="pjMain"></table></div>
+<h3>2. ตู้ MDB — วงจรออกไปยังตู้ย่อย</h3>
+<div class="scroll"><table id="pjFeed"></table></div>
+<h3>3. ลูกย่อยในแต่ละตู้</h3>
+<div id="pjPanels"></div>
+<p class="note">แรงดันตกสะสม = สายเมน + สายป้อน + วงจรย่อย ต้องไม่เกิน 5% (ข้อ 3.6). แก้โหลดในหน้า "ตารางโหลด" และเงื่อนไขหม้อแปลง/สายเมนในหน้า "หม้อแปลง & MDB"</p>
+</section>
+
 <section id="v-panel" class="view">
-<h2>ตารางโหลดของตู้ (Load schedule)</h2>
+<h2>ตารางโหลดของแต่ละตู้</h2>
 <form id="pf0" autocomplete="off">
-<fieldset><legend>ค่าตั้งของตู้ — ใช้กับทุกวงจรย่อย</legend>
+<fieldset><legend>เลือกตู้</legend>
+<div class="feed">
+<label>ตู้ที่กำลังแก้<select id="psel"></select></label>
+<label>ชื่อตู้<input id="p_name"></label>
+<label>ตำแหน่ง/ชั้น<input id="p_fl"></label>
+<label>ระยะสายป้อนจาก MDB (m)<input id="p_len" type="number" min="0" step="any"></label>
+<label>ดีมานด์แฟกเตอร์ของตู้ (%)<input id="p_df" type="number" min="10" max="100"></label>
+<div class="tools" style="margin:18px 0 0"><button type="button" id="pAdd">+ เพิ่มตู้</button><button type="button" id="pDel">ลบตู้นี้</button></div>
+</div></fieldset>
+<fieldset><legend>ค่าตั้งวงจรย่อย — ใช้ทั้งโครงการ</legend>
 <div class="feed">
 <label>ชนิดสาย<select id="p_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
 <label>การติดตั้ง<select id="p_grp"><option value="2">กลุ่ม 2 เกาะผนัง</option><option value="1">กลุ่ม 1 ในผนังฉนวน</option></select></label>
@@ -154,33 +183,27 @@ td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 </div></fieldset>
 </form>
 <div id="lrows"></div>
-<div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตาราง (วางใน Excel)</button><button type="button" id="resetL">ใช้ตัวอย่าง</button><span class="note" id="copymsg"></span></div>
-<p class="note">ตัวอย่างโหลดของอาคารสำนักงานขนาดเล็ก แก้ไขหรือลบได้ ระบบจำรายการไว้ในเบราว์เซอร์นี้. โหลด 1 เฟสที่ตั้งเฟสเป็น "อัตโนมัติ" จะถูกจัดลงเฟสที่โหลดน้อยที่สุด</p>
-
-<h3>ผลออกแบบวงจรย่อย</h3>
+<div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตารางตู้นี้</button><button type="button" id="resetL">เริ่มใหม่ด้วยโครงการตัวอย่าง</button><span class="note" id="copymsg"></span></div>
+<p class="note">เลือก "ประเภท" แล้วใส่จำนวนกับขนาดที่รู้ (BTU, จำนวนดวง, จำนวนจุดเต้ารับ, HP, วัตต์ หรือแอมป์จากป้ายชื่อ) ระบบจะแปลงเป็น kW ให้ ถ้ารู้ kW อยู่แล้วเลือก "กำหนดเอง". โครงการตัวอย่างเป็นอาคารสำนักงาน 2 ชั้นกับห้องเครื่อง แก้ไขหรือลบได้ ระบบจำโครงการไว้ในเบราว์เซอร์นี้</p>
+<h3>ลูกย่อยของตู้นี้</h3>
 <div class="scroll"><table id="ptab"></table></div>
-
 <div class="grid" style="margin-top:24px">
 <div>
 <h3 style="margin-top:0">สมดุลเฟส</h3>
 <div id="phs"></div>
 <form id="pf1" autocomplete="off" style="margin-top:16px">
-<fieldset><legend>สายป้อน / เมนเบรกเกอร์ (3 เฟส 400/230 V)</legend>
-<div class="row2">
-<label>ดีมานด์แฟกเตอร์ (%)<input id="f_df" type="number" value="100" min="10" max="100"></label>
-<label>ความยาวสายป้อน (m)<input id="f_len" type="number" value="60" min="0" step="any"></label>
-</div>
+<fieldset><legend>สายป้อน MDB → ตู้ย่อย — ใช้ทั้งโครงการ</legend>
 <div class="row2">
 <label>แรงดันตกสายป้อน (%)<input id="f_vd" type="number" value="2" step="0.5" min="0.5"></label>
-<label>ชนิดสายป้อน<select id="f_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
+<label>ชนิดสายป้อน<select id="f_cab"><option value="xlpe">XLPE</option><option value="pvc">IEC 01 (PVC)</option></select></label>
 </div>
 <label class="chk"><input id="f_cont" type="checkbox" checked>คิดเป็นโหลดต่อเนื่อง (×1.25)</label>
 </fieldset></form>
 </div>
 <div class="plate">
-<div class="hd"><b>สายป้อนของตู้</b><span id="fsum"></span></div>
+<div class="hd"><b id="fTitle">สายป้อนของตู้</b><span id="fsum"></span></div>
 <div class="big">
-<div><small>เมนเบรกเกอร์</small><b class="acc" id="fCB">–</b><span id="fCBn"></span></div>
+<div><small>เบรกเกอร์ที่ MDB</small><b class="acc" id="fCB">–</b><span id="fCBn"></span></div>
 <div><small>สายป้อน</small><b id="fW">–</b><span id="fWn"></span></div>
 <div><small>สายดิน</small><b id="fG">–</b><span>ตาราง 4-2</span></div>
 <div><small>ท่อ</small><b id="fC">–</b><span id="fCn"></span></div>
@@ -188,7 +211,61 @@ td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 <ol class="steps" id="fsteps"></ol>
 </div>
 </div>
-<p class="note">ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. (เช่น แสงสว่าง เต้ารับ เครื่องปรับอากาศ มีค่าต่างกัน). วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6 (กระแสเริ่มเดิน, ขนาดเครื่องป้องกันลัดวงจร). แรงดันตกรวม = สายป้อน + วงจรย่อย ต้องไม่เกิน 5%</p>
+<p class="note">ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6 (กระแสเริ่มเดิน, ขนาดเครื่องป้องกันลัดวงจร)</p>
+</section>
+
+<section id="v-tx" class="view">
+<h2>หม้อแปลงและตู้ MDB</h2>
+<div class="grid">
+<div>
+<form id="txf" autocomplete="off">
+<fieldset><legend>โหลดที่หม้อแปลงจ่าย</legend>
+<div id="txPanels" class="note"></div>
+<p class="note" style="margin:8px 0">ดีมานด์ของตู้ = กระแสเฟสสูงสุด × ดีมานด์แฟกเตอร์ คิดเทียบเป็น 3 เฟส. โหลดอื่นที่ไม่ได้ทำตารางโหลด (เช่น Chiller, อาคารอื่น):</p>
+<div id="txrows"></div>
+<div class="tools"><button type="button" id="txAdd">+ เพิ่มโหลดอื่น</button></div>
+<label>ดีมานด์ที่ MDB (ความไม่พร้อมกันระหว่างตู้, %)<input id="tx_mdf" type="number" value="100" min="10" max="100"></label>
+</fieldset>
+<fieldset><legend>เงื่อนไขหม้อแปลง</legend>
+<div class="row2">
+<label>เผื่อโหลดอนาคต (%)<input id="tx_gr" type="number" value="20" min="0" max="200"></label>
+<label>ใช้งานหม้อแปลงไม่เกิน (%)<input id="tx_ld" type="number" value="80" min="30" max="100"></label>
+</div>
+<div class="row2">
+<label>แรงดันด้านแรงสูง<select id="tx_hv"><option value="22">22 kV (กฟภ.)</option><option value="33">33 kV (กฟภ.)</option><option value="24">24 kV (กฟน.)</option><option value="12">12 kV (กฟน.)</option></select></label>
+<label>แรงดันด้านแรงต่ำ (V)<input id="tx_lv" type="number" value="400"></label>
+</div>
+<div class="row2">
+<label>%Z (เว้นว่าง = อัตโนมัติ)<input id="tx_z" type="number" step="0.1" min="1" max="12" placeholder="อัตโนมัติ"></label>
+<label>กำหนดขนาดเอง (kVA)<select id="tx_fix"><option value="">อัตโนมัติ</option></select></label>
+</div>
+</fieldset>
+<fieldset><legend>สายเมน หม้อแปลง → MDB</legend>
+<div class="row2">
+<label>ความยาว (m)<input id="m_len" type="number" value="20" min="0" step="any"></label>
+<label>แรงดันตกที่ยอมให้ (%)<input id="m_vd" type="number" value="1" step="0.5" min="0.5"></label>
+</div>
+<label>ชนิดสาย<select id="m_cab"><option value="xlpe">XLPE แกนเดียว ร้อยท่อ (ชุดละท่อ)</option><option value="pvc">IEC 01 ร้อยท่อ (ชุดละท่อ)</option></select></label>
+</fieldset>
+</form>
+</div>
+<div>
+<div class="plate">
+<div class="hd"><b>หม้อแปลง 3 เฟส</b><span id="txsum"></span></div>
+<div class="big">
+<div><small>ขนาดหม้อแปลง</small><b class="acc" id="tK">–</b><span id="tKn"></span></div>
+<div><small>กระแสพิกัดด้านแรงต่ำ</small><b id="tI">–</b><span id="tIn"></span></div>
+<div><small>เมนเบรกเกอร์ MDB</small><b id="tCB">–</b><span id="tCBn"></span></div>
+<div><small>กระแสลัดวงจรที่ขั้วแรงต่ำ</small><b id="tSC">–</b><span>ค่าสูงสุด สมมติแหล่งจ่ายไม่จำกัด</span></div>
+<div><small>สายเมน</small><b id="tW" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tWn"></span></div>
+<div><small>สายดิน / ท่อ ต่อชุด</small><b id="tG" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tGn"></span></div>
+</div>
+<div class="meter"><div id="tM"></div><div class="bar"><i id="tB"></i></div></div>
+<ol class="steps" id="tsteps"></ol>
+</div>
+</div>
+</div>
+<p class="note">ขนาดมาตรฐานตามข้อกำหนดหม้อแปลง 3 เฟสของ กฟภ. (50–2,000 kVA) และ 2,500 kVA. %Z อัตโนมัติใช้ค่าทั่วไปตาม IEC 60076-5 (≤630 kVA 4%, ≤1,250 kVA 5%, ≤2,500 kVA 6%) ควรแทนด้วยค่าจากป้ายชื่อ. สายเมนออกแบบให้รับพิกัดเมนเบรกเกอร์ เดินสายขนานชุดละท่อ ใช้ตาราง 5-27/5-20 กลุ่ม 2 คูณ C<sub>g</sub> ตามจำนวนชุด (ประมาณ) — งานจริงมักใช้รางเคเบิลหรือบัสเวย์ ให้ตรวจด้วยตารางของวิธีติดตั้งนั้น. ⚠ เกณฑ์ป้องกันด้านแรงสูงอิงตาราง 6-5 ยังไม่ได้ตรวจเทียบต้นฉบับ</p>
 </section>
 
 <section id="v-conduit" class="view">
@@ -306,77 +383,224 @@ if(t==='pvc')st.push('<span class="note">IEC 01 ห้ามร้อยท่�
 steps.innerHTML=st.map(x=>'<li>'+x+'</li>').join('');
 }
 
-// panel / load schedule
+// ===== project data =====
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SAMPLE=[['แสงสว่าง ชั้น 1',1,1.2,0.9,1,25,'A'],['เต้ารับ ชั้น 1',1,1.8,0.9,0,30,'A'],['แอร์ห้องประชุม 18,000 BTU',1,1.9,0.85,1,20,'A'],['เครื่องทำน้ำอุ่น',1,4.5,1,0,15,'A'],['ปั๊มน้ำ',3,2.2,0.8,1,40,'A'],['AHU ชั้น 2',3,7.5,0.85,1,35,'A']];
-let LD;
-try{LD=JSON.parse(localStorage.getItem('eitLoads')||'null')}catch(e){LD=null}
-if(!Array.isArray(LD))LD=SAMPLE.map(r=>r.slice());
-const save=()=>{try{localStorage.setItem('eitLoads',JSON.stringify(LD))}catch(e){}};
+const TY={custom:{n:'กำหนดเอง (kW)'},
+ac:{n:'แอร์',q:'จำนวนเครื่อง',s:'BTU/h',sd:18000,x:'EER (BTU/h/W)',xd:11,pf:0.85,c:1,p:1},
+light:{n:'หลอดไฟ',q:'จำนวนดวง',s:'W/ดวง',sd:18,pf:0.9,c:1,p:1},
+outlet:{n:'เต้ารับทั่วไป',q:'จำนวนจุด',s:'VA/จุด',sd:180,pf:1,c:0,p:1},
+motor:{n:'มอเตอร์/ปั๊ม',q:'จำนวนตัว',s:'HP/ตัว',sd:1,x:'ประสิทธิภาพ',xd:0.85,pf:0.8,c:1,p:3},
+heater:{n:'ฮีตเตอร์/น้ำอุ่น',q:'จำนวน',s:'W/เครื่อง',sd:4500,pf:1,c:0,p:1},
+plate:{n:'จากป้ายชื่อ (A)',q:'จำนวน',s:'A/เครื่อง',sd:5,pf:0.9,c:1,p:1}};
+function kwOf(r){const t=TY[r[7]]?r[7]:'custom',q=+r[8]||0,s=+r[9]||0,x=+r[10]||0,pf=+r[3]||1;let kw=0,h='';
+ if(t==='custom'){kw=+r[2]||0}
+ else if(t==='ac'){kw=q*s/(x||11)/1000;h=q+' × '+fmt(s,0)+' BTU/h ÷ EER '+(x||11)+' = '+fmt(kw,2)+' kW · ถ้ามีฉลาก ให้ใช้กำลังไฟฟ้าหรือกระแสพิกัดบนฉลากแทน (ประเภท "จากป้ายชื่อ")'}
+ else if(t==='light'){kw=q*s/1000;h=q+' ดวง × '+s+' W = '+fmt(kw,2)+' kW · ใช้วัตต์รวมไดรเวอร์/บัลลาสต์'}
+ else if(t==='outlet'){kw=q*s/1000;h=q+' จุด × '+s+' VA = '+fmt(kw,2)+' kVA · วสท. คิดเต้ารับทั่วไปจุดละ 180 VA; เต้ารับที่รู้โหลดใช้ค่าจริง'}
+ else if(t==='motor'){kw=q*s*0.746/(x||0.85);h=q+' × '+s+' HP × 0.746 ÷ η '+(x||0.85)+' = '+fmt(kw,2)+' kW ไฟฟ้าเข้า · วงจรมอเตอร์ต้องตรวจบทที่ 6 เพิ่ม'}
+ else if(t==='heater'){kw=q*s/1000;h=q+' × '+fmt(s,0)+' W = '+fmt(kw,2)+' kW · ดูวัตต์บนป้ายชื่อเครื่อง'}
+ else if(t==='plate'){const V=r[1]==3?Math.sqrt(3)*400:230;kw=q*s*V*pf/1000;h=q+' × '+s+' A × '+(r[1]==3?'√3 × 400':'230')+' V × PF '+pf+' = '+fmt(kw,2)+' kW · ใช้ Rated current บนป้ายชื่อ/ฉลาก'}
+ return {kw,h,t}}
+const SAMPLEPJ=()=>({cur:0,panels:[
+ {n:'LP-1',fl:'ชั้น 1',len:25,df:100,loads:[['แสงสว่างโถง/สำนักงาน',1,0,0.9,1,25,'A','light',40,18],['เต้ารับ',1,0,1,0,30,'A','outlet',12,180],['แอร์ห้องประชุม',1,0,0.85,1,20,'A','ac',1,18000,11],['แอร์ห้องทำงาน 1',1,0,0.85,1,25,'A','ac',1,12000,11],['แอร์ห้องทำงาน 2',1,0,0.85,1,28,'A','ac',1,12000,11]]},
+ {n:'LP-2',fl:'ชั้น 2',len:35,df:100,loads:[['แสงสว่าง',1,0,0.9,1,30,'A','light',50,18],['เต้ารับ',1,0,1,0,30,'A','outlet',15,180],['แอร์ห้องประชุมใหญ่',1,0,0.85,1,20,'A','ac',1,24000,11],['แอร์ห้องผู้บริหาร',1,0,0.85,1,22,'A','ac',1,18000,11],['เครื่องทำน้ำอุ่น',1,0,1,0,15,'A','heater',1,4500]]},
+ {n:'PP-1',fl:'ห้องเครื่อง',len:15,df:100,loads:[['ปั๊มน้ำดี',3,0,0.8,1,20,'A','motor',1,3,0.85],['ปั๊มน้ำทิ้ง',3,0,0.8,1,25,'A','motor',1,2,0.82],['AHU',3,0,0.85,1,35,'A','motor',1,10,0.88]]}]});
+let PJ;
+try{PJ=JSON.parse(localStorage.getItem('eitProj')||'null')}catch(e){PJ=null}
+if(!PJ||!Array.isArray(PJ.panels)||!PJ.panels.length)PJ=SAMPLEPJ();
+if(!(PJ.cur<PJ.panels.length))PJ.cur=0;
+let LD=PJ.panels[PJ.cur].loads;
+let TX;try{TX=JSON.parse(localStorage.getItem('eitTx2')||'null')}catch(e){TX=null}
+if(!Array.isArray(TX))TX=[];
+const save=()=>{try{localStorage.setItem('eitProj',JSON.stringify(PJ))}catch(e){}};
+const txSave=()=>{try{localStorage.setItem('eitTx2',JSON.stringify(TX))}catch(e){}};
+
+// ===== calculations =====
+function brSet(){return {t:$('p_cab').value,g:$('p_grp').value,amb:n('p_amb'),minsz:n('p_min'),lim:n('p_vdb')||3,k:Math.max(1,Math.round(n('p_k')||1))}}
+function panelCalc(p){
+ const P=brSet(),ph={L1:0,L2:0,L3:0};
+ const cs=p.loads.map(r=>{const p3=r[1]==3,kw=kwOf(r).kw,pf=Math.min(Math.max(+r[3]||1,0.1),1),VA=kw*1000/pf,V=p3?400:230;return {r,p3,VA,V,IB:p3?VA/(Math.sqrt(3)*400):VA/230}});
+ cs.forEach(c=>{if(c.p3){ph.L1+=c.VA/3;ph.L2+=c.VA/3;ph.L3+=c.VA/3}else if(c.r[6]!=='A'){ph[c.r[6]]+=c.VA}});
+ cs.filter(c=>!c.p3&&c.r[6]==='A').sort((a,b)=>b.VA-a.VA).forEach(c=>{const m=Object.keys(ph).reduce((a,b)=>ph[a]<=ph[b]?a:b);c.as=m;ph[m]+=c.VA});
+ cs.forEach(c=>{c.phl=c.p3?'3φ':'1φ '+(c.as||c.r[6]);c.d=design({ph:c.p3?3:1,V:c.V,IB:c.IB,cont:!!c.r[4],t:P.t,g:P.g,amb:P.amb,k:P.k,minsz:P.minsz,L:+c.r[5]||0,lim:P.lim,neu:true})});
+ const Iph={L1:ph.L1/230,L2:ph.L2/230,L3:ph.L3/230},Imax=Math.max(Iph.L1,Iph.L2,Iph.L3),Iavg=(Iph.L1+Iph.L2+Iph.L3)/3;
+ const df=Math.min(Math.max(+p.df||100,10),100)/100,fIB=Imax*df;
+ const fd=design({ph:3,V:400,IB:fIB,cont:$('f_cont').checked,t:$('f_cab').value,g:P.g,amb:P.amb,k:1,minsz:P.minsz,L:+p.len||0,lim:n('f_vd')||2,neu:true});
+ return {p,cs,ph,Iph,Imax,Iavg,df,fIB,fd,totVA:ph.L1+ph.L2+ph.L3,kvaD:Math.sqrt(3)*400*fIB/1000}}
+function mainCable(In,IB,L,lim,t){
+ const Ca=ca(t,n('p_amb')),cols=AMP[t]['2'][3],vdf=t==='xlpe'?1.066:1;if(!Ca)return null;
+ for(let k=1;k<=12;k++){const Cg=cg(k);
+  for(let i=0;i<S.length;i++){if(S[i]<16||cols[i]==null||S[i]>240&&k<12)continue;
+   const Iz=k*cols[i]*Ca*Cg;if(Iz<In)continue;
+   const vd=VD[3][i]*vdf*IB*L/1000/k,pc=vd/400*100;if(pc>lim)continue;
+   const G=ground(In);return {k,s:S[i],It:cols[i],Ca,Cg,Iz,vd,pc,G,fl:fill([[S[i],4],[G,1]])}}}
+ return null}
+function projCalc(){
+ const pcs=PJ.panels.map(panelCalc);
+ let inst=0,demP=0;pcs.forEach(c=>{inst+=c.totVA/1000;demP+=c.kvaD});
+ let demX=0;TX.forEach(r=>{const k=+r[1]||0;inst+=k;demX+=k*Math.min(Math.max(+r[2]||0,0),100)/100});
+ const mdf=Math.min(Math.max(n('tx_mdf')||100,10),100)/100,dem=(demP+demX)*mdf;
+ const gr=(n('tx_gr')||0)/100,ld=Math.min(Math.max(n('tx_ld')||80,30),100)/100,need=dem*(1+gr)/ld;
+ const fix=+$('tx_fix').value,K=fix||TXS.find(k=>k>=need-1e-9);
+ const o={pcs,inst,demP,demX,mdf,dem,gr,ld,need,K,fix};
+ if(!K)return o;
+ const LV=n('tx_lv')||400,HV=+$('tx_hv').value,Z=n('tx_z')||zDef(K);
+ const Ifl=K*1000/(Math.sqrt(3)*LV),Ihv=K/(Math.sqrt(3)*HV),Isc=Ifl*100/Z/1000,CBm=CB.find(c=>c>=Ifl-1e-9);
+ const IBd=dem*1000/(Math.sqrt(3)*400);
+ const mc=CBm?mainCable(CBm,IBd,n('m_len')||0,n('m_vd')||1,$('m_cab').value):null;
+ Object.assign(o,{LV,HV,Z,Ifl,Ihv,Isc,CBm,IBd,mc,mpc:mc?mc.pc:0});
+ return o}
+
+// ===== load schedule page =====
+const inp=(f,v,lab,dis,extra)=>'<label>'+lab+'<input data-f="'+f+'" type="number" step="any" min="0" value="'+(v==null?'':esc(v))+'"'+(dis?' disabled':'')+(extra||'')+'></label>';
+function pselUI(){const p=PJ.panels[PJ.cur];$('psel').innerHTML=PJ.panels.map((q,i)=>'<option value="'+i+'"'+(i===PJ.cur?' selected':'')+'>'+esc(q.n)+' · '+esc(q.fl)+'</option>').join('');
+ $('p_name').value=p.n;$('p_fl').value=p.fl;$('p_len').value=p.len;$('p_df').value=p.df;$('fTitle').textContent='สายป้อน MDB → '+p.n}
 function rowsUI(){
-$('lrows').innerHTML=LD.map((r,i)=>'<div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
+$('lrows').innerHTML=LD.map((r,i)=>{const t=TY[r[7]]?r[7]:'custom',T=TY[t],K=kwOf(r);
+return '<div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
 '<label class="nm">ชื่อโหลด<input data-f="0" value="'+esc(r[0])+'"></label>'+
+'<label>ประเภท<select data-f="7">'+Object.keys(TY).map(k=>'<option value="'+k+'"'+(k===t?' selected':'')+'>'+TY[k].n+'</option>').join('')+'</select></label>'+
 '<label>ระบบ<select data-f="1"><option value="1"'+(r[1]==1?' selected':'')+'>1φ</option><option value="3"'+(r[1]==3?' selected':'')+'>3φ</option></select></label>'+
-'<label>kW<input data-f="2" type="number" step="any" min="0" value="'+esc(r[2])+'"></label>'+
-'<label>PF<input data-f="3" type="number" step="0.01" min="0.1" max="1" value="'+esc(r[3])+'"></label>'+
-'<label>ยาว (m)<input data-f="5" type="number" step="any" min="0" value="'+esc(r[5])+'"></label>'+
-'<label>เฟส<select data-f="6">'+['A','L1','L2','L3'].map(p=>'<option value="'+p+'"'+(r[6]===p?' selected':'')+'>'+(p==='A'?'อัตโนมัติ':p)+'</option>').join('')+'</select></label>'+
+'<label>เฟส<select data-f="6"'+(r[1]==3?' disabled':'')+'>'+['A','L1','L2','L3'].map(p=>'<option value="'+p+'"'+(r[6]===p?' selected':'')+'>'+(p==='A'?'อัตโนมัติ':p)+'</option>').join('')+'</select></label>'+
 '<label class="chk"><input data-f="4" type="checkbox"'+(r[4]?' checked':'')+'>ต่อเนื่อง</label>'+
-'<button type="button" data-del aria-label="ลบโหลด '+(i+1)+'">✕</button></div>').join('');
+'<button type="button" data-del aria-label="ลบโหลด '+(i+1)+'">✕</button>'+
+(t==='custom'?inp(8,'','จำนวน',1)+inp(9,'','ขนาด',1):inp(8,r[8],T.q)+inp(9,r[9],T.s))+
+(T.x?inp(10,r[10],T.x):inp(10,'','–',1))+
+(t==='custom'?inp(2,r[2],'kW'):'<label>kW (คำนวณ)<input data-kw readonly tabindex="-1" value="'+fmt(K.kw,3)+'"></label>')+
+inp(3,r[3],'PF',0,' max="1"')+inp(5,r[5],'ยาว (m)')+
+'<span class="hint">'+K.h+'</span></div>'}).join('');
 }
 $('lrows').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.closest('.lrow');if(f==null||!row)return;const r=LD[+row.dataset.i];
- r[f]=f==='4'?(el.checked?1:0):(f==='0'||f==='6')?el.value:parseFloat(el.value);if(f==='1'&&el.value==='3')r[6]='A';save();panel()});
-$('lrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;LD.splice(+e.target.closest('.lrow').dataset.i,1);save();rowsUI();panel()});
-$('addL').onclick=()=>{LD.push(['โหลดใหม่',1,1,0.9,0,20,'A']);save();rowsUI();panel();const q=$('lrows').querySelectorAll('.lrow input');q[q.length-5]?.focus()};
-$('resetL').onclick=()=>{LD=SAMPLE.map(r=>r.slice());save();rowsUI();panel()};
-$('pf0').addEventListener('input',panel);$('pf1').addEventListener('input',panel);
-['pf0','pf1'].forEach(id=>$(id).addEventListener('submit',e=>e.preventDefault()));
+ if(f==='7'){const T=TY[el.value];if(el.value==='custom'){r[2]=+kwOf(r).kw.toFixed(3)||r[2]||1}else{r[8]=1;r[9]=T.sd;r[10]=T.xd;r[3]=T.pf;r[4]=T.c;r[1]=T.p;if(T.p===3)r[6]='A'}r[7]=el.value;save();rowsUI();refresh();return}
+ r[f]=f==='4'?(el.checked?1:0):(f==='0'||f==='6')?el.value:(f==='1'?+el.value:parseFloat(el.value));
+ if(f==='1'){if(r[1]===3)r[6]='A';save();rowsUI();refresh();return}
+ const K=kwOf(r),kwel=row.querySelector('[data-kw]');if(kwel)kwel.value=fmt(K.kw,3);row.querySelector('.hint').textContent=K.h;
+ save();refresh()});
+$('lrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;LD.splice(+e.target.closest('.lrow').dataset.i,1);save();rowsUI();refresh()});
+$('addL').onclick=()=>{LD.push(['โหลดใหม่',1,0,0.85,1,20,'A','ac',1,12000,11]);save();rowsUI();refresh();const q=$('lrows').querySelectorAll('.lrow [data-f="0"]');q[q.length-1]?.select()};
+$('resetL').onclick=()=>{PJ=SAMPLEPJ();LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
+$('psel').onchange=()=>{PJ.cur=+$('psel').value;LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh()};
+['p_name','p_fl','p_len','p_df'].forEach(id=>$(id).addEventListener('input',()=>{const p=PJ.panels[PJ.cur];p.n=$('p_name').value;p.fl=$('p_fl').value;p.len=parseFloat($('p_len').value)||0;p.df=parseFloat($('p_df').value)||100;
+ const o=$('psel').options[PJ.cur];if(o)o.textContent=p.n+' · '+p.fl;$('fTitle').textContent='สายป้อน MDB → '+p.n;save();refresh()}));
+$('pAdd').onclick=()=>{PJ.panels.push({n:'LP-'+(PJ.panels.length+1),fl:'ชั้น '+(PJ.panels.length+1),len:30,df:100,loads:[['แสงสว่าง',1,0,0.9,1,25,'A','light',20,18]]});PJ.cur=PJ.panels.length-1;LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh();$('p_name').select()};
+$('pDel').onclick=()=>{if(PJ.panels.length<2){$('copymsg').textContent='ต้องมีอย่างน้อย 1 ตู้';return}PJ.panels.splice(PJ.cur,1);PJ.cur=0;LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
+['pf0','pf1','txf'].forEach(id=>{$(id).addEventListener('submit',e=>e.preventDefault())});
+$('pf0').addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('p_')&&!['p_name','p_fl','p_len','p_df'].includes(e.target.id))refresh()});
+$('pf1').addEventListener('input',refresh);
 let CSV='';
-function panel(){
-const P={t:$('p_cab').value,g:$('p_grp').value,amb:n('p_amb'),minsz:n('p_min'),lim:n('p_vdb')||3,k:Math.max(1,Math.round(n('p_k')||1))};
-const ph={L1:0,L2:0,L3:0};
-const calcd=LD.map(r=>{const p3=r[1]==3,kw=r[2]||0,pf=Math.min(Math.max(r[3]||1,0.1),1),VA=kw*1000/pf,V=p3?400:230;
- return {r,p3,VA,V,IB:p3?VA/(Math.sqrt(3)*400):VA/230}});
-calcd.forEach(c=>{if(c.p3){ph.L1+=c.VA/3;ph.L2+=c.VA/3;ph.L3+=c.VA/3}else if(c.r[6]!=='A'){ph[c.r[6]]+=c.VA}});
-calcd.filter(c=>!c.p3&&c.r[6]==='A').sort((a,b)=>b.VA-a.VA).forEach(c=>{const m=Object.keys(ph).reduce((a,b)=>ph[a]<=ph[b]?a:b);c.as=m;ph[m]+=c.VA});
-// feeder first so total VD can be shown per row
-const Iph={L1:ph.L1/230,L2:ph.L2/230,L3:ph.L3/230},Imax=Math.max(Iph.L1,Iph.L2,Iph.L3),Iavg=(Iph.L1+Iph.L2+Iph.L3)/3;
-const df=Math.min(Math.max(n('f_df')||100,10),100)/100,fIB=Imax*df;
-const fd=design({ph:3,V:400,IB:fIB,cont:$('f_cont').checked,t:$('f_cab').value,g:P.g,amb:P.amb,k:1,minsz:P.minsz,L:n('f_len')||0,lim:n('f_vd')||2,neu:true});
-const fpc=fd.err?0:fd.pc;
-const head=['#','โหลด','ระบบ/เฟส','kVA','I<sub>B</sub> (A)','เบรกเกอร์','สาย','สายดิน','ท่อ','VD วงจร','VD รวม','สถานะ'];
-const csvH=['#','โหลด','ระบบ/เฟส','kVA','IB (A)','เบรกเกอร์ (A)','สาย','สายดิน (mm2)','ท่อ (mm)','VD วงจร (%)','VD รวม (%)','สถานะ'];
-const rows=[],csv=[csvH.join('\t')];
-calcd.forEach((c,i)=>{const r=c.r;
- const d=design({ph:c.p3?3:1,V:c.V,IB:c.IB,cont:!!r[4],t:P.t,g:P.g,amb:P.amb,k:P.k,minsz:P.minsz,L:r[5]||0,lim:P.lim,neu:true});
- const phl=c.p3?'3φ L1-L2-L3':'1φ '+(c.as||r[6]);
- if(d.err){rows.push('<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+phl+'</td><td>'+fmt(c.VA/1000,2)+'</td><td>'+fmt(c.IB)+'</td><td colspan="7" class="x">'+d.err+'</td></tr>');csv.push([i+1,r[0],phl,fmt(c.VA/1000,2),fmt(c.IB),d.err].join('\t'));return}
- const tot=d.pc+fpc,ok=tot<=5;
- const cells=[i+1,esc(r[0]),phl,fmt(c.VA/1000,2),fmt(c.IB),d.In+' A',d.nPh+'×'+d.s+' mm²',d.G+' mm²',d.fl?d.fl.d+' mm':'แยกท่อ',fmt(d.pc,2)+'%',fmt(tot,2)+'%',ok?'ผ่าน':'VD รวมเกิน 5%'];
- rows.push('<tr>'+cells.map((x,j)=>'<td'+(j===11?' class="'+(ok?'o':'x')+'"':'')+'>'+x+'</td>').join('')+'</tr>');
- csv.push([i+1,r[0],phl,fmt(c.VA/1000,2),fmt(c.IB),d.In,d.nPh+'x'+d.s,d.G,d.fl?d.fl.d:'-',fmt(d.pc,2),fmt(tot,2),ok?'ผ่าน':'เกิน'].join('\t'));
-});
-const totVA=ph.L1+ph.L2+ph.L3;
-rows.push('<tr><th></th><th>รวม '+LD.length+' วงจร</th><th></th><th>'+fmt(totVA/1000,2)+'</th><th colspan="8"></th></tr>');
-$('ptab').innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('');
-CSV=csv.join('\n');
-// phase balance
-const imb=Iavg?(Imax-Iavg)/Iavg*100:0;
-$('phs').innerHTML=['L1','L2','L3'].map(p=>'<div class="ph"><b>'+p+'</b><div class="bar"><i style="width:'+(Imax?Iph[p]/Imax*100:0)+'%"></i></div><span>'+fmt(ph[p]/1000,2)+' kVA · '+fmt(Iph[p])+' A</span></div>').join('')+
-'<p class="note">ความไม่สมดุล '+fmt(imb,1)+'% จากค่าเฉลี่ย'+(imb>10?' <span class="warn">— ควรย้ายโหลด 1 เฟส</span>':'')+'</p>';
-// feeder plate
-$('fsum').textContent='รวม '+fmt(totVA/1000,2)+' kVA';
-if(fd.err){['fCB','fW','fG','fC'].forEach(id=>$(id).textContent='–');$('fsteps').innerHTML='<li class="warn">'+fd.err+'</li>';return}
-$('fCB').textContent=fd.In+' A';$('fCBn').textContent='3P · ≥ '+fmt(fd.need)+' A';
-$('fW').textContent='4 × '+fd.s+' mm²';$('fWn').textContent=($('f_cab').value==='pvc'?'IEC 01':'XLPE')+(fd.why?' · '+fd.why:'');
-$('fG').textContent=fd.G+' mm²';$('fC').textContent=fd.fl?fd.fl.d+' mm':'แยกท่อ';$('fCn').textContent=fd.fl?INCH[fd.fl.d]:'';
-$('fsteps').innerHTML=['กระแสเฟสสูงสุด '+fmt(Imax,2)+' A × ดีมานด์แฟกเตอร์ '+fmt(df*100,0)+'% = I<sub>B</sub> '+fmt(fIB,2)+' A',
+const cabTxt=(t)=>t==='pvc'?'IEC 01':'XLPE';
+function panelUI(R){
+ const c=R.pcs[PJ.cur],P=brSet(),fpc=c.fd.err?0:c.fd.pc,mpc=R.mpc||0;
+ const head=['#','โหลด','ระบบ/เฟส','kVA','I<sub>B</sub> (A)','เบรกเกอร์','สาย','สายดิน','ท่อ','VD วงจร','VD สะสม','สถานะ'];
+ const rows=[],csv=[['#','โหลด','ระบบ/เฟส','kVA','IB (A)','เบรกเกอร์ (A)','สาย ('+cabTxt(P.t)+')','สายดิน (mm2)','ท่อ (mm)','VD วงจร (%)','VD สะสม (%)','สถานะ'].join('\t')];
+ c.cs.forEach((x,i)=>{const r=x.r,d=x.d;
+  if(d.err){rows.push('<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+x.phl+'</td><td>'+fmt(x.VA/1000,2)+'</td><td>'+fmt(x.IB)+'</td><td colspan="7" class="x">'+d.err+'</td></tr>');csv.push([i+1,r[0],x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.err].join('\t'));return}
+  const tot=d.pc+fpc+mpc,ok=tot<=5;
+  rows.push('<tr>'+[i+1,esc(r[0]),x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.In+' A',d.nPh+'×'+d.s+' mm²',d.G+' mm²',d.fl?d.fl.d+' mm':'แยกท่อ',fmt(d.pc,2)+'%',fmt(tot,2)+'%',ok?'ผ่าน':'เกิน 5%'].map((v,j)=>'<td'+(j===11?' class="'+(ok?'o':'x')+'"':'')+'>'+v+'</td>').join('')+'</tr>');
+  csv.push([i+1,r[0],x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.In,d.nPh+'x'+d.s,d.G,d.fl?d.fl.d:'-',fmt(d.pc,2),fmt(tot,2),ok?'ผ่าน':'เกิน'].join('\t'))});
+ rows.push('<tr><th></th><th>รวม '+c.cs.length+' วงจร</th><th></th><th>'+fmt(c.totVA/1000,2)+'</th><th colspan="8"></th></tr>');
+ $('ptab').innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('');CSV=csv.join('\n');
+ const imb=c.Iavg?(c.Imax-c.Iavg)/c.Iavg*100:0;
+ $('phs').innerHTML=['L1','L2','L3'].map(p=>'<div class="ph"><b>'+p+'</b><div class="bar"><i style="width:'+(c.Imax?c.Iph[p]/c.Imax*100:0)+'%"></i></div><span>'+fmt(c.ph[p]/1000,2)+' kVA · '+fmt(c.Iph[p])+' A</span></div>').join('')+'<p class="note">ความไม่สมดุล '+fmt(imb,1)+'% จากค่าเฉลี่ย'+(imb>10?' <span class="warn">— ควรย้ายโหลด 1 เฟส</span>':'')+'</p>';
+ $('fsum').textContent='รวม '+fmt(c.totVA/1000,2)+' kVA';const fd=c.fd;
+ if(fd.err){['fCB','fW','fG','fC'].forEach(id=>$(id).textContent='–');$('fsteps').innerHTML='<li class="warn">'+fd.err+'</li>';return}
+ $('fCB').textContent=fd.In+' A 3P';$('fCBn').textContent='≥ '+fmt(fd.need)+' A';
+ $('fW').textContent='4 × '+fd.s+' mm²';$('fWn').textContent=cabTxt($('f_cab').value)+(fd.why?' · '+fd.why:'');
+ $('fG').textContent=fd.G+' mm²';$('fC').textContent=fd.fl?fd.fl.d+' mm':'แยกท่อ';$('fCn').textContent=fd.fl?INCH[fd.fl.d]:'';
+ $('fsteps').innerHTML=['กระแสเฟสสูงสุด '+fmt(c.Imax,2)+' A × ดีมานด์ '+fmt(c.df*100,0)+'% = I<sub>B</sub> '+fmt(c.fIB,2)+' A',
  'I<sub>z</sub> = '+fd.It+' × '+fd.Ca+' × '+fd.Cg+' = '+fmt(fd.Iz)+' A ≥ '+fd.In+' A',
- 'แรงดันตกสายป้อน '+fmt(fd.vd,2)+' V = '+fmt(fd.pc,2)+'% (ระยะสูงสุด '+fmt(fd.Lmax,0)+' m)',
- 'ใช้แรงดันตกสายป้อนนี้บวกกับแต่ละวงจรย่อยในคอลัมน์ "VD รวม"'].map(x=>'<li>'+x+'</li>').join('');
+ 'แรงดันตกสายป้อน '+fmt(fd.vd,2)+' V = '+fmt(fd.pc,2)+'% ('+(+c.p.len||0)+' m, ระยะสูงสุด '+fmt(fd.Lmax,0)+' m)',
+ 'แรงดันตกสายเมนหม้อแปลง → MDB '+fmt(mpc,2)+'% รวมอยู่ในคอลัมน์ "VD สะสม"'].map(x=>'<li>'+x+'</li>').join('');
 }
-$('copyL').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('copymsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('copymsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
-rowsUI();
+$('copyL').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('copymsg').textContent='คัดลอกแล้ว'}catch(e){$('copymsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
+
+// ===== transformer page =====
+const TXS=[50,100,160,250,315,400,500,630,800,1000,1250,1500,2000,2500];
+const zDef=k=>k<=630?4:k<=1250?5:6;
+$('tx_fix').innerHTML+=TXS.map(k=>'<option value="'+k+'">'+k+' kVA</option>').join('');
+function txRows(){$('txrows').innerHTML=TX.map((r,i)=>'<div class="mix" data-i="'+i+'" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px"><label>ชื่อ<input data-t="0" value="'+esc(r[0])+'"></label><label>kVA<input data-t="1" type="number" min="0" step="any" value="'+esc(r[1])+'"></label><label>ดีมานด์ (%)<input data-t="2" type="number" min="0" max="100" value="'+esc(r[2])+'"></label><button type="button" data-tdel aria-label="ลบ">✕</button></div>').join('')}
+$('txrows').addEventListener('input',e=>{const el=e.target,t=el.dataset.t,row=el.closest('[data-i]');if(t==null||!row)return;TX[+row.dataset.i][t]=t==='0'?el.value:parseFloat(el.value);txSave();refresh()});
+$('txrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-tdel'))return;TX.splice(+e.target.closest('[data-i]').dataset.i,1);txSave();txRows();refresh()});
+$('txAdd').onclick=()=>{TX.push(['โหลดอื่น',50,100]);txSave();txRows();refresh()};
+$('txf').addEventListener('input',e=>{if(!e.target.dataset.t)refresh()});
+function txUI(R){
+ $('txPanels').innerHTML=R.pcs.map(c=>esc(c.p.n)+' ('+esc(c.p.fl)+'): ดีมานด์ '+fmt(c.kvaD,1)+' kVA').join('<br>')+'<br><b>รวมจากตารางโหลด '+fmt(R.demP,1)+' kVA</b>';
+ const st=$('tsteps');
+ if(!R.K){st.innerHTML='<li class="warn">ต้องการ '+fmt(R.need,0)+' kVA เกิน 2,500 kVA — แบ่งเป็นหลายลูกหรือรับไฟระบบ 115 kV</li>';$('tK').textContent='–';return}
+ const {K,Z,Ifl,Ihv,Isc,CBm,LV,HV,mc,dem,need,gr,ld}=R,CBmax=Ifl*1.25,useF=dem*(1+gr)/K*100;
+ $('txsum').textContent=HV+' kV / '+LV+' V · %Z '+Z;
+ $('tK').textContent=fmt(K,0)+' kVA';$('tKn').textContent=R.fix?'กำหนดเอง':'ต้องการอย่างน้อย '+fmt(need,0)+' kVA';
+ $('tI').textContent=fmt(Ifl,0)+' A';$('tIn').textContent='ด้านแรงสูง '+fmt(Ihv,1)+' A';
+ $('tCB').textContent=CBm?CBm+' A 3P':'–';$('tCBn').textContent=(CBm&&CBm<=CBmax?'≤ 125% ของกระแสพิกัด':'⚠ ใช้ชนิดปรับตั้งได้')+' · Icu > '+fmt(Isc,1)+' kA';
+ $('tSC').textContent=fmt(Isc,1)+' kA';
+ if(mc){$('tW').textContent=(mc.k>1?mc.k+' ชุด × ':'')+'4×'+mc.s+' mm²';$('tWn').textContent=cabTxt($('m_cab').value)+' · I_z '+fmt(mc.Iz,0)+' A · VD '+fmt(mc.pc,2)+'%';
+  $('tG').textContent='G '+mc.G+' mm²';$('tGn').textContent=mc.fl?'ท่อ '+mc.fl.d+' mm ('+INCH[mc.fl.d]+') × '+mc.k:'ใช้รางเคเบิล/บัสเวย์'}
+ else{$('tW').textContent='ใช้บัสเวย์';$('tWn').textContent='สายขนานเกิน 12 ชุด';$('tG').textContent='–';$('tGn').textContent=''}
+ $('tM').innerHTML='โหลดปัจจุบัน '+fmt(dem/K*100,0)+'% · รวมเผื่ออนาคต '+fmt(useF,0)+'% ของพิกัด';
+ $('tB').style.width=Math.min(useF,100)+'%';$('tB').className=useF>100?'x':useF>ld*100?'w':'';
+ const pHV=Z<=6?[600,300]:[400,300];
+ st.innerHTML=['ดีมานด์รวม = ('+fmt(R.demP,1)+' + '+fmt(R.demX,1)+') × '+fmt(R.mdf*100,0)+'% = '+fmt(dem,1)+' kVA (ติดตั้ง '+fmt(R.inst,1)+' kVA)',
+ 'ต้องการ = '+fmt(dem,1)+' × (1 + '+fmt(gr*100,0)+'%) ÷ '+fmt(ld*100,0)+'% = '+fmt(need,1)+' kVA → ขนาดมาตรฐาน <b>'+fmt(K,0)+' kVA</b>',
+ 'I<sub>FL</sub> = '+fmt(K,0)+' kVA ÷ (√3 × '+LV+' V) = '+fmt(Ifl,1)+' A; ด้านแรงสูง '+fmt(Ihv,2)+' A',
+ 'I<sub>sc</sub> ≈ I<sub>FL</sub> × 100 / %Z = '+fmt(Isc,1)+' kA → พิกัดตัดวงจรของเมนเบรกเกอร์และตู้ MDB',
+ 'เมนเบรกเกอร์: พิกัดมาตรฐาน ≥ I<sub>FL</sub> และไม่เกิน 125% ('+fmt(CBmax,0)+' A) → '+(CBm||'–')+' A',
+ mc?'สายเมน: '+mc.k+' ชุดขนาน × '+mc.It+' A × C<sub>a</sub> '+mc.Ca+' × C<sub>g</sub> '+mc.Cg+' = '+fmt(mc.Iz,0)+' A ≥ '+CBm+' A; VD ที่กระแสดีมานด์ '+fmt(R.IBd,0)+' A = '+fmt(mc.pc,2)+'%':'สายเมนเกินขนาดที่คำนวณได้ — ใช้บัสเวย์',
+ 'ป้องกันด้านแรงสูง (%Z '+(Z<=6?'≤ 6%':'6–10%')+'): ฟิวส์ไม่เกิน '+pHV[1]+'% = '+fmt(Ihv*pHV[1]/100,1)+' A, เบรกเกอร์/รีเลย์ไม่เกิน '+pHV[0]+'% = '+fmt(Ihv*pHV[0]/100,1)+' A ⚠'].map(x=>'<li>'+x+'</li>').join('');
+}
+
+// ===== project summary =====
+let PCSV='';
+function projUI(R){
+ const nP=R.pcs.length,nC=R.pcs.reduce((a,c)=>a+c.cs.length,0);
+ $('pjLead').textContent=nP+' ตู้ย่อย · '+nC+' วงจรย่อย · โหลดติดตั้ง '+fmt(R.inst,1)+' kVA · ดีมานด์ '+fmt(R.dem,1)+' kVA (คิดจากเฟสที่โหลดสูงสุด × 3 จึงอาจสูงกว่าโหลดติดตั้งเมื่อเฟสไม่สมดุล)'+(R.K?' → หม้อแปลง '+fmt(R.K,0)+' kVA':'');
+ const csv=[];const mc=R.mc;
+ const mainRows=R.K?[['หม้อแปลง',fmt(R.K,0)+' kVA, '+R.HV+' kV / '+R.LV+' V, %Z '+R.Z],['กระแสพิกัดแรงต่ำ',fmt(R.Ifl,0)+' A'],['กระแสลัดวงจรที่ MDB (สูงสุด)',fmt(R.Isc,1)+' kA'],['เมนเบรกเกอร์ MDB',(R.CBm||'–')+' A 3P, Icu > '+fmt(R.Isc,1)+' kA'],['สายเมน หม้อแปลง → MDB',mc?(mc.k>1?mc.k+' ชุด × ':'')+'4×'+mc.s+' mm² '+cabTxt($('m_cab').value)+' + G '+mc.G+' mm², '+(n('m_len')||0)+' m':'บัสเวย์'],['ท่อสายเมน',mc&&mc.fl?mc.k+' × '+mc.fl.d+' mm ('+INCH[mc.fl.d]+')':'รางเคเบิล/บัสเวย์'],['แรงดันตกสายเมน',fmt(R.mpc,2)+'%']]:[['หม้อแปลง','เกิน 2,500 kVA']];
+ $('pjMain').innerHTML=mainRows.map(r=>'<tr><th style="text-align:left">'+r[0]+'</th><td style="text-align:left;white-space:normal">'+r[1]+'</td></tr>').join('');
+ csv.push('หม้อแปลงและสายเมน');mainRows.forEach(r=>csv.push(r.join('\t')));
+ const fh=['ตู้','ตำแหน่ง','ดีมานด์ (kVA)','I<sub>B</sub> (A)','เบรกเกอร์ที่ MDB','สายป้อน','สายดิน','ท่อ','ระยะ (m)','VD สายป้อน','VD ถึงตู้','VD สูงสุดถึงโหลด'];
+ csv.push('','ตู้ MDB — วงจรออก',['ตู้','ตำแหน่ง','ดีมานด์ (kVA)','IB (A)','เบรกเกอร์ (A)','สายป้อน','สายดิน (mm2)','ท่อ (mm)','ระยะ (m)','VD สายป้อน (%)','VD ถึงตู้ (%)','VD สูงสุดถึงโหลด (%)'].join('\t'));
+ let worst=0;
+ $('pjFeed').innerHTML='<tr>'+fh.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+R.pcs.map(c=>{const fd=c.fd;
+  if(fd.err)return '<tr><td>'+esc(c.p.n)+'</td><td>'+esc(c.p.fl)+'</td><td>'+fmt(c.kvaD,1)+'</td><td>'+fmt(c.fIB)+'</td><td colspan="8" class="x">'+fd.err+'</td></tr>';
+  const up=R.mpc+fd.pc,mx=Math.max(0,...c.cs.map(x=>x.d.err?0:x.d.pc))+up;worst=Math.max(worst,mx);
+  csv.push([c.p.n,c.p.fl,fmt(c.kvaD,1),fmt(c.fIB),fd.In,'4x'+fd.s+' '+cabTxt($('f_cab').value),fd.G,fd.fl?fd.fl.d:'-',+c.p.len||0,fmt(fd.pc,2),fmt(up,2),fmt(mx,2)].join('\t'));
+  return '<tr><td>'+esc(c.p.n)+'</td><td>'+esc(c.p.fl)+'</td><td>'+fmt(c.kvaD,1)+'</td><td>'+fmt(c.fIB)+'</td><td>'+fd.In+' A 3P</td><td>4×'+fd.s+' mm² '+cabTxt($('f_cab').value)+'</td><td>'+fd.G+' mm²</td><td>'+(fd.fl?fd.fl.d+' mm':'แยกท่อ')+'</td><td>'+(+c.p.len||0)+'</td><td>'+fmt(fd.pc,2)+'%</td><td>'+fmt(up,2)+'%</td><td class="'+(mx<=5?'o':'x')+'">'+fmt(mx,2)+'%</td></tr>'}).join('');
+ $('pjPanels').innerHTML=R.pcs.map((c,pi)=>{
+  const up=R.mpc+(c.fd.err?0:c.fd.pc);
+  csv.push('','ตู้ '+c.p.n+' ('+c.p.fl+')',['#','โหลด','ระบบ/เฟส','kVA','IB (A)','เบรกเกอร์ (A)','สาย','สายดิน (mm2)','ท่อ (mm)','VD สะสม (%)'].join('\t'));
+  const body=c.cs.map((x,i)=>{const d=x.d;if(d.err){csv.push([i+1,x.r[0],x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.err].join('\t'));return '<tr><td>'+(i+1)+'</td><td>'+esc(x.r[0])+'</td><td>'+x.phl+'</td><td>'+fmt(x.VA/1000,2)+'</td><td>'+fmt(x.IB)+'</td><td colspan="5" class="x">'+d.err+'</td></tr>'}
+   const tot=up+d.pc;csv.push([i+1,x.r[0],x.phl,fmt(x.VA/1000,2),fmt(x.IB),d.In,d.nPh+'x'+d.s,d.G,d.fl?d.fl.d:'-',fmt(tot,2)].join('\t'));
+   return '<tr><td>'+(i+1)+'</td><td>'+esc(x.r[0])+'</td><td>'+x.phl+'</td><td>'+fmt(x.VA/1000,2)+'</td><td>'+fmt(x.IB)+'</td><td>'+d.In+' A'+(x.p3?' 3P':' 1P')+'</td><td>'+d.nPh+'×'+d.s+' mm²</td><td>'+d.G+' mm²</td><td>'+(d.fl?d.fl.d+' mm':'แยกท่อ')+'</td><td class="'+(tot<=5?'o':'x')+'">'+fmt(tot,2)+'%</td></tr>'}).join('');
+  return '<details'+(pi===0?' open':'')+'><summary><b>'+esc(c.p.n)+'</b> · '+esc(c.p.fl)+' · '+c.cs.length+' วงจร · '+fmt(c.totVA/1000,2)+' kVA · เมน '+(c.fd.err?'–':c.fd.In+' A')+' · สาย '+cabTxt(brSet().t)+'</summary><div class="scroll"><table><tr><th>#</th><th>โหลด</th><th>ระบบ/เฟส</th><th>kVA</th><th>I<sub>B</sub> (A)</th><th>เบรกเกอร์</th><th>สาย</th><th>สายดิน</th><th>ท่อ</th><th>VD สะสม</th></tr>'+body+'</table></div></details>'}).join('');
+ PCSV=csv.join('\n');
+ $('pjTitle').textContent=R.K?'โครงการนี้ใช้หม้อแปลง '+fmt(R.K,0)+' kVA · แรงดันตกสูงสุด '+fmt(worst,2)+'%':'สรุปโครงการ';
+ drawSLD(R);
+}
+$('copyPJ').onclick=async()=>{try{await navigator.clipboard.writeText(PCSV);$('pjmsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('pjmsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
+let lastR=null;
+function drawSLD(R){lastR=R;const box=$('sldBox'),svg=$('sld'); const m=R.pcs.length,avail=box.parentElement.clientWidth||700,cw=Math.max(170,avail/m),W=Math.max(avail,cw*m),H=430;
+ box.style.width=W+'px';svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const cx=W/2,ink='var(--ink)',acc='var(--acc)',mut='var(--mut)',T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+((o&&o.a)||'middle')+'" font-size="'+((o&&o.s)||12)+'" fill="'+((o&&o.c)||ink)+'"'+(o&&o.b?' font-weight="700"':'')+'>'+esc(t)+'</text>';
+ let g='';
+ g+='<line x1="'+cx+'" y1="8" x2="'+cx+'" y2="28" stroke="'+ink+'" stroke-width="2"/>';
+ g+='<circle cx="'+cx+'" cy="44" r="16" fill="none" stroke="'+ink+'" stroke-width="2"/><circle cx="'+cx+'" cy="66" r="16" fill="none" stroke="'+ink+'" stroke-width="2"/>';
+ g+=T(cx+26,46,R.K?'TR '+fmt(R.K,0)+' kVA':'TR –',{a:'start',s:14,b:1})+T(cx+26,64,R.K?R.HV+' kV / '+R.LV+' V · %Z '+R.Z:'',{a:'start',c:mut});
+ g+='<line x1="'+cx+'" y1="82" x2="'+cx+'" y2="150" stroke="'+ink+'" stroke-width="3"/>';
+ const mc=R.mc;g+=T(cx+10,108,mc?(mc.k>1?mc.k+'×':'')+'(4×'+mc.s+') + G'+mc.G+' mm²':'บัสเวย์',{a:'start'})+T(cx+10,124,fmt(n('m_len')||0,0)+' m · VD '+fmt(R.mpc||0,2)+'%',{a:'start',c:mut});
+ g+='<rect x="'+(cx-9)+'" y="132" width="18" height="18" fill="'+acc+'"/>'+T(cx-16,146,R.CBm?'MCCB '+R.CBm+' A':'',{a:'end',b:1});
+ const x0=cw/2,x1=W-cw/2;g+='<line x1="'+Math.min(x0,cx-60)+'" y1="168" x2="'+Math.max(x1,cx+60)+'" y2="168" stroke="'+ink+'" stroke-width="6"/>'+T(Math.min(x0,cx-60),190,'MDB · Isc '+(R.Isc?fmt(R.Isc,1):'–')+' kA',{a:'start',b:1});
+ g+='<line x1="'+cx+'" y1="150" x2="'+cx+'" y2="168" stroke="'+ink+'" stroke-width="3"/>';
+ R.pcs.forEach((c,i)=>{const x=cw*i+cw/2,fd=c.fd;
+  g+='<line x1="'+x+'" y1="168" x2="'+x+'" y2="330" stroke="'+ink+'" stroke-width="2"/>';
+  g+='<rect x="'+(x-8)+'" y="206" width="16" height="16" fill="'+acc+'"/>';
+  g+=T(x,244,fd.err?'–':fd.In+' A 3P',{b:1,s:13})+T(x,262,fd.err?'':'4×'+fd.s+'+G'+fd.G+' mm²')+T(x,278,(+c.p.len||0)+' m · VD '+(fd.err?'–':fmt(fd.pc,2)+'%'),{c:mut});
+  g+='<rect x="'+(x-cw/2+12)+'" y="330" width="'+(cw-24)+'" height="84" rx="8" fill="var(--field)" stroke="'+ink+'" stroke-width="1.5"/>';
+  g+=T(x,354,c.p.n,{b:1,s:15})+T(x,372,c.p.fl,{c:mut})+T(x,392,c.cs.length+' วงจร · '+fmt(c.kvaD,1)+' kVA')});
+ svg.innerHTML=g}
+if(window.ResizeObserver){const sro=new ResizeObserver(()=>{if(lastR)drawSLD(lastR)});sro.observe($('sldBox').parentElement)}
+
+function refresh(){const R=projCalc();panelUI(R);txUI(R);projUI(R)}
+pselUI();rowsUI();txRows();
 
 // conduit view
 const CS=Object.keys(CI);
@@ -402,11 +626,11 @@ $('tG').innerHTML='<tr><th>เบรกเกอร์ไม่เกิน (A)<
 $('cbl').textContent='พิกัดเบรกเกอร์ที่ใช้เลือก (A): '+CB.join(', ')+' — ปรับให้ตรงกับรุ่นที่ใช้จริงได้';
 
 // routing
-function route(){const h=(location.hash||'#sizing').slice(1);const id=['sizing','panel','conduit','tables'].includes(h)?h:'sizing';
+function route(){const h=(location.hash||'#project').slice(1);const id=['project','panel','tx','sizing','conduit','tables'].includes(h)?h:'project';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}
 addEventListener('hashchange',route);
-route();calc();ctab();mix();panel();
+route();calc();ctab();mix();refresh();
 }
 </script>
 </body>
