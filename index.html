@@ -77,7 +77,7 @@ h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 .ph .bar{margin:0}
 td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px}summary{padding:12px 14px;cursor:pointer;min-height:44px}details .scroll{padding:0 10px 10px}
-.sld{border:1px solid var(--line);border-radius:12px;margin:8px 0}#sld text{font-family:inherit}
+.sld{border:1px solid var(--line);border-radius:12px;margin:8px 0}#sld text{font-family:inherit}#sld text.h{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.chips button,.chips a{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--field);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}.chips small{color:var(--mut);font-size:13px}.chips .on{background:var(--panel);color:#fff;border-color:var(--panel)}.chips .on small{color:#c9d6e4}
 .jump{display:flex;gap:18px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}.jump a{color:var(--ink);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
 h2[id^="s-"]{scroll-margin-top:16px;border-top:3px solid var(--ink);padding-top:14px;margin-top:40px}
@@ -619,22 +619,22 @@ function projUI(R){
 }
 $('copyPJ').onclick=async()=>{try{await navigator.clipboard.writeText(PCSV);$('pjmsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('pjmsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
 let lastR=null;
-function drawSLD(R){lastR=R;const box=$('sldBox'),svg=$('sld'); const m=R.pcs.length,avail=box.parentElement.clientWidth||700,cw=Math.max(170,avail/m),W=Math.max(avail,cw*m),H=430;
+function drawSLD(R){lastR=R;const box=$('sldBox'),svg=$('sld'); const m=R.pcs.length,avail=box.parentElement.clientWidth||700,cw=Math.max(220,avail/m),W=Math.max(avail,cw*m),H=430;
  box.style.width=W+'px';svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
- const cx=W/2,ink='var(--ink)',acc='var(--acc)',mut='var(--mut)',T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+((o&&o.a)||'middle')+'" font-size="'+((o&&o.s)||12)+'" fill="'+((o&&o.c)||ink)+'"'+(o&&o.b?' font-weight="700"':'')+'>'+esc(t)+'</text>';
+ const cx=W/2,ink='var(--ink)',acc='var(--acc)',mut='var(--mut)',T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+((o&&o.a)||'middle')+'" font-size="'+((o&&o.s)||12)+'" fill="'+((o&&o.c)||ink)+'"'+(o&&o.b?' font-weight="700"':'')+(o&&o.h?' class="h"':'')+'>'+esc(t)+'</text>';
  let g='';
  g+='<line x1="'+cx+'" y1="8" x2="'+cx+'" y2="28" stroke="'+ink+'" stroke-width="2"/>';
  g+='<circle cx="'+cx+'" cy="44" r="16" fill="none" stroke="'+ink+'" stroke-width="2"/><circle cx="'+cx+'" cy="66" r="16" fill="none" stroke="'+ink+'" stroke-width="2"/>';
  g+=T(cx+26,46,R.K?'TR '+fmt(R.K,0)+' kVA':'TR –',{a:'start',s:14,b:1})+T(cx+26,64,R.K?R.HV+' kV / '+R.LV+' V · %Z '+R.Z:'',{a:'start',c:mut});
  g+='<line x1="'+cx+'" y1="82" x2="'+cx+'" y2="150" stroke="'+ink+'" stroke-width="3"/>';
  const mc=R.mc;g+=T(cx+10,108,mc?(mc.k>1?mc.k+'×':'')+'(4×'+mc.s+') + G'+mc.G+' mm²':'บัสเวย์',{a:'start'})+T(cx+10,124,fmt(n('m_len')||0,0)+' m · VD '+fmt(R.mpc||0,2)+'%',{a:'start',c:mut});
- g+='<rect x="'+(cx-9)+'" y="132" width="18" height="18" fill="'+acc+'"/>'+T(cx-16,146,R.CBm?'MCCB '+R.CBm+' A':'',{a:'end',b:1});
- const x0=cw/2,x1=W-cw/2;g+='<line x1="'+Math.min(x0,cx-60)+'" y1="168" x2="'+Math.max(x1,cx+60)+'" y2="168" stroke="'+ink+'" stroke-width="6"/>'+T(Math.min(x0,cx-60),190,'MDB · Isc '+(R.Isc?fmt(R.Isc,1):'–')+' kA',{a:'start',b:1});
+ g+='<rect x="'+(cx-9)+'" y="132" width="18" height="18" fill="'+acc+'"/>'+T(cx-16,146,R.CBm?'MCCB '+R.CBm+' A':'',{a:'end',b:1,h:1});
+ const x0=cw/2,x1=W-cw/2;g+='<line x1="'+Math.min(x0,cx-60)+'" y1="168" x2="'+Math.max(x1,cx+60)+'" y2="168" stroke="'+ink+'" stroke-width="6"/>'+T(Math.min(x0,cx-60)+2,158,'MDB · Isc '+(R.Isc?fmt(R.Isc,1):'–')+' kA',{a:'start',b:1,h:1});
  g+='<line x1="'+cx+'" y1="150" x2="'+cx+'" y2="168" stroke="'+ink+'" stroke-width="3"/>';
  R.pcs.forEach((c,i)=>{const x=cw*i+cw/2,fd=c.fd;
   g+='<line x1="'+x+'" y1="168" x2="'+x+'" y2="330" stroke="'+ink+'" stroke-width="2"/>';
   g+='<rect x="'+(x-8)+'" y="206" width="16" height="16" fill="'+acc+'"/>';
-  g+=T(x,244,fd.err?'–':fd.In+' A 3P',{b:1,s:13})+T(x,262,fd.err?'':(fd.k>1?fd.k+'×':'')+'(4×'+fd.s+')+G'+fd.G+' mm²')+T(x,278,(+c.p.len||0)+' m · VD '+(fd.err?'–':fmt(fd.pc,2)+'%'),{c:mut});
+  g+=T(x+16,219,fd.err?'–':fd.In+' A 3P',{a:'start',b:1,s:13})+T(x+10,252,fd.err?'':(fd.k>1?fd.k+'×':'')+'(4×'+fd.s+')+G'+fd.G+' mm²',{a:'start'})+T(x+10,270,(+c.p.len||0)+' m · VD '+(fd.err?'–':fmt(fd.pc,2)+'%'),{a:'start',c:mut});
   g+='<rect x="'+(x-cw/2+12)+'" y="330" width="'+(cw-24)+'" height="84" rx="8" fill="var(--field)" stroke="'+ink+'" stroke-width="1.5"/>';
   g+=T(x,354,c.p.n,{b:1,s:15})+T(x,372,c.p.fl,{c:mut})+T(x,392,c.cs.length+' วงจร · '+fmt(c.kvaD,1)+' kVA')});
  svg.innerHTML=g}
