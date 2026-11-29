@@ -63,6 +63,17 @@ th{background:var(--field)}
 .view{display:none}.view.on{display:block}
 h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 .mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px;gap:8px;align-items:end;margin-bottom:8px}
+.lrow{display:grid;grid-template-columns:28px minmax(0,2.2fr) 84px repeat(3,minmax(0,1fr)) 92px 80px 44px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.lrow label{margin:0;font-size:12px}.lrow .no{font-weight:700;padding-bottom:12px}
+.lrow input,.lrow select{padding:6px 8px}
+.lrow .chk{font-size:13px;padding-bottom:10px}
+@media(max-width:900px){.lrow{grid-template-columns:28px repeat(3,minmax(0,1fr))}.lrow .nm{grid-column:span 3}.lrow .no{grid-row:span 3}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ph{display:grid;grid-template-columns:40px minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:14px}
+.ph .bar{margin:0}
+td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
+.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.feed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.big b{font-size:26px}}
 </style>
 </head>
@@ -70,7 +81,7 @@ h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 <header class="band"><div class="wrap">
 <h1>คำนวณสายไฟ เบรกเกอร์ และท่อร้อยสาย ตาม วสท. 2564</h1>
 <p>ใส่โหลด ระยะทาง และลักษณะการติดตั้ง แล้วได้ขนาดเบรกเกอร์ ขนาดสาย สายดิน ขนาดท่อ แรงดันตก และระยะเดินสายสูงสุด ใช้ตารางจากมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564</p>
-<nav id="nav"><a href="#sizing">ออกแบบวงจร</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
+<nav id="nav"><a href="#sizing">ออกแบบวงจร</a><a href="#panel">ตารางโหลด</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -127,6 +138,57 @@ h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 <p class="note">ตัวอย่างเริ่มต้น: มอเตอร์/โหลด 15 kW 3 เฟส เดินท่อเกาะผนัง 45 m. ผลลัพธ์เป็นเครื่องมือช่วยออกแบบ วิศวกรผู้ออกแบบต้องตรวจสอบกับมาตรฐาน วสท. ฉบับจริงและข้อกำหนดการไฟฟ้า (กฟน./กฟภ.) ก่อนใช้งาน</p>
 </div>
 </div>
+</section>
+
+<section id="v-panel" class="view">
+<h2>ตารางโหลดของตู้ (Load schedule)</h2>
+<form id="pf0" autocomplete="off">
+<fieldset><legend>ค่าตั้งของตู้ — ใช้กับทุกวงจรย่อย</legend>
+<div class="feed">
+<label>ชนิดสาย<select id="p_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
+<label>การติดตั้ง<select id="p_grp"><option value="2">กลุ่ม 2 เกาะผนัง</option><option value="1">กลุ่ม 1 ในผนังฉนวน</option></select></label>
+<label>อุณหภูมิโดยรอบ (°C)<input id="p_amb" type="number" value="40" min="11" max="70"></label>
+<label>สายเล็กสุด (mm²)<select id="p_min"><option>1.5</option><option selected>2.5</option><option>4</option></select></label>
+<label>แรงดันตกวงจรย่อย (%)<input id="p_vdb" type="number" value="3" step="0.5" min="0.5"></label>
+<label>วงจรร่วมท่อเดียวกัน<input id="p_k" type="number" value="1" min="1" max="20"></label>
+</div></fieldset>
+</form>
+<div id="lrows"></div>
+<div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตาราง (วางใน Excel)</button><button type="button" id="resetL">ใช้ตัวอย่าง</button><span class="note" id="copymsg"></span></div>
+<p class="note">ตัวอย่างโหลดของอาคารสำนักงานขนาดเล็ก แก้ไขหรือลบได้ ระบบจำรายการไว้ในเบราว์เซอร์นี้. โหลด 1 เฟสที่ตั้งเฟสเป็น "อัตโนมัติ" จะถูกจัดลงเฟสที่โหลดน้อยที่สุด</p>
+
+<h3>ผลออกแบบวงจรย่อย</h3>
+<div class="scroll"><table id="ptab"></table></div>
+
+<div class="grid" style="margin-top:24px">
+<div>
+<h3 style="margin-top:0">สมดุลเฟส</h3>
+<div id="phs"></div>
+<form id="pf1" autocomplete="off" style="margin-top:16px">
+<fieldset><legend>สายป้อน / เมนเบรกเกอร์ (3 เฟส 400/230 V)</legend>
+<div class="row2">
+<label>ดีมานด์แฟกเตอร์ (%)<input id="f_df" type="number" value="100" min="10" max="100"></label>
+<label>ความยาวสายป้อน (m)<input id="f_len" type="number" value="60" min="0" step="any"></label>
+</div>
+<div class="row2">
+<label>แรงดันตกสายป้อน (%)<input id="f_vd" type="number" value="2" step="0.5" min="0.5"></label>
+<label>ชนิดสายป้อน<select id="f_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
+</div>
+<label class="chk"><input id="f_cont" type="checkbox" checked>คิดเป็นโหลดต่อเนื่อง (×1.25)</label>
+</fieldset></form>
+</div>
+<div class="plate">
+<div class="hd"><b>สายป้อนของตู้</b><span id="fsum"></span></div>
+<div class="big">
+<div><small>เมนเบรกเกอร์</small><b class="acc" id="fCB">–</b><span id="fCBn"></span></div>
+<div><small>สายป้อน</small><b id="fW">–</b><span id="fWn"></span></div>
+<div><small>สายดิน</small><b id="fG">–</b><span>ตาราง 4-2</span></div>
+<div><small>ท่อ</small><b id="fC">–</b><span id="fCn"></span></div>
+</div>
+<ol class="steps" id="fsteps"></ol>
+</div>
+</div>
+<p class="note">ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. (เช่น แสงสว่าง เต้ารับ เครื่องปรับอากาศ มีค่าต่างกัน). วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6 (กระแสเริ่มเดิน, ขนาดเครื่องป้องกันลัดวงจร). แรงดันตกรวม = สายป้อน + วงจรย่อย ต้องไม่เกิน 5%</p>
 </section>
 
 <section id="v-conduit" class="view">
@@ -193,32 +255,36 @@ $('sys').onchange=()=>{$('volt').value=$('sys').value==='1'?230:400;calc()};
 $('f').addEventListener('input',calc);
 $('f').addEventListener('submit',e=>e.preventDefault());
 
+function design(o){
+const need=o.cont?o.IB*1.25:o.IB,In=CB.find(c=>c>=need-1e-9),Ca=ca(o.t,o.amb),Cg=cg(o.k);
+const cols=AMP[o.t][o.g][o.ph===3?3:2],vdf=o.t==='xlpe'?1.066:1;
+if(!(o.IB>0))return {err:'ใส่ขนาดโหลด'};
+if(!In)return {err:'กระแสเกินพิกัดเบรกเกอร์ในรายการ'};
+if(!Ca)return {err:'อุณหภูมิอยู่นอกตาราง 5-43'};
+let first=-1,idx=-1;
+for(let i=0;i<S.length;i++){
+ if(S[i]<o.minsz||cols[i]==null)continue;
+ if(cols[i]*Ca*Cg<In)continue;
+ if(first<0)first=i;
+ if(VD[o.ph][i]*vdf*o.IB*o.L/1000/o.V*100<=o.lim){idx=i;break}
+}
+if(first<0)return {err:'สายแกนเดียวในตารางรับกระแสไม่พอ — ใช้สายขนาน'};
+if(idx<0)return {err:'แรงดันตกเกิน '+o.lim+'% แม้ใช้สายใหญ่สุด — ลดระยะหรือใช้สายขนาน'};
+const s=S[idx],It=cols[idx],Iz=It*Ca*Cg,mv=VD[o.ph][idx]*vdf,vd=mv*o.IB*o.L/1000,pc=vd/o.V*100;
+const Lmax=o.lim/100*o.V*1000/(mv*o.IB),G=ground(In),nPh=o.ph===3?(o.neu?4:3):2;
+const fl=fill([[s,nPh*o.k],[G,o.k]].filter(x=>x[0]));
+return {need,In,Ca,Cg,s,It,Iz,mv,vd,pc,Lmax,G,nPh,fl,vdf,idx,why:idx!==first?'เพิ่มขนาดเพราะแรงดันตก':''};
+}
+
 function calc(){
 const ph=+$('sys').value,V=n('volt'),pf=Math.min(Math.max(n('pf')||1,0.1),1),L=n('len')||0,lim=n('vdl')||3;
 const t=$('cab').value,g=$('grp').value,k=Math.max(1,Math.round(n('nc')||1)),cont=$('cont').checked;
 let IB,u=$('unit').value,P=n('load')||0;
 if(u==='A')IB=P;else{const VA=u==='kW'?P*1000/pf:P*1000;IB=ph===3?VA/(Math.sqrt(3)*V):VA/V}
-const need=cont?IB*1.25:IB;
-const In=CB.find(c=>c>=need-1e-9);
-const Ca=ca(t,n('amb')),Cg=cg(k),cols=AMP[t][g][ph===3?3:2];
-const st=[];const steps=$('steps');
-if(!In||!Ca||!IB){steps.innerHTML='<li class="warn">ตรวจสอบค่าที่ใส่ (โหลด, อุณหภูมิ หรือกระแสเกินพิกัดในรายการ)</li>';return}
-const vdf=t==='xlpe'?1.066:1, Vref=V;
-let idx=-1,why='';
-for(let i=0;i<S.length;i++){
- if(S[i]<n('minsz')||cols[i]==null)continue;
- const Iz=cols[i]*Ca*Cg;if(Iz<In)continue;
- const vd=VD[ph][i]*vdf*IB*L/1000;
- if(idx<0)idx=i;
- if(vd/Vref*100<=lim){if(i!==idx)why='เพิ่มขนาดเพราะแรงดันตก';idx=i;break}
- if(i===S.length-1||cols[i+1]==null){idx=-2}
-}
-if(idx===-2||idx<0){steps.innerHTML='<li class="warn">ไม่มีสายแกนเดียวขนาดในตารางที่ผ่านเงื่อนไข ลองแบ่งเป็นสายขนานหรือลดระยะ</li>';return}
-const s=S[idx],It=cols[idx],Iz=It*Ca*Cg,vd=VD[ph][idx]*vdf*IB*L/1000,pc=vd/Vref*100;
-const Lmax=lim/100*Vref*1000/(VD[ph][idx]*vdf*IB);
-const G=ground(In);
-const nPh=ph===3?($('neu').checked?4:3):2;
-const fl=fill([[s,nPh*k],[G,k]].filter(x=>x[0]));
+const d=design({ph,V,IB,cont,t,g,amb:n('amb'),k,minsz:n('minsz'),L,lim,neu:$('neu').checked});
+const steps=$('steps');
+if(d.err){steps.innerHTML='<li class="warn">'+d.err+'</li>';return}
+const {need,In,Ca,Cg,s,It,Iz,vd,pc,Lmax,G,nPh,fl,vdf,idx,why}=d;
 $('sum').textContent=(ph===3?'3φ ':'1φ ')+fmt(V,0)+' V · I_B '+fmt(IB)+' A';
 $('rCB').textContent=In+' A';$('rCBn').textContent=cont?'≥ 1.25 × '+fmt(IB)+' = '+fmt(need)+' A':'≥ I_B '+fmt(IB)+' A';
 $('rW').textContent=nPh+' × '+s+' mm²';$('rWn').textContent=(t==='pvc'?'IEC 01':'XLPE')+(why?' · '+why:'');
@@ -229,15 +295,88 @@ $('bIz').style.width=Math.min(r*100,100)+'%';$('bIz').className=r>1?'x':r>0.9?'w
 $('mVd').innerHTML='แรงดันตก '+fmt(vd,2)+' V = <b>'+fmt(pc,2)+'%</b> (จำกัด '+lim+'%)';
 $('bVd').style.width=Math.min(pc/5*100,100)+'%';$('bVd').className=pc>lim?'x':pc>lim*0.8?'w':'';
 $('mL').innerHTML='ระยะเดินสายสูงสุดที่ '+lim+'%: <b>'+fmt(Lmax,0)+' m</b>';
+const st=[];
 st.push('กระแสออกแบบ I<sub>B</sub> = '+(u==='A'?fmt(IB)+' A':(u==='kW'?fmt(P)+' kW ÷ ('+(ph===3?'√3 × ':'')+V+' × '+pf+')':fmt(P)+' kVA ÷ ('+(ph===3?'√3 × ':'')+V+')')+' = '+fmt(IB,2)+' A'));
 st.push('เลือกเบรกเกอร์พิกัดมาตรฐานถัดไป ≥ '+fmt(need,2)+' A → <b>'+In+' A</b>');
 st.push('ตาราง '+(t==='pvc'?'5-20':'5-27')+' กลุ่ม '+g+', ตัวนำมีกระแส '+(ph===3?3:2)+' เส้น: '+s+' mm² → I<sub>t</sub> = '+It+' A');
-st.push('C<sub>a</sub> = '+Ca+' (ตาราง 5-43, '+n('amb')+' °C), C<sub>g</sub> = '+Cg+' (ตาราง 5-8, '+k+' วงจร) → I<sub>z</sub> = '+fmt(Iz)+' A '+(Iz>=In?'<span class="okc">≥ I<sub>n</sub> ผ่าน</span>':'<span class="warn">ไม่ผ่าน</span>'));
+st.push('C<sub>a</sub> = '+Ca+' (ตาราง 5-43, '+n('amb')+' °C), C<sub>g</sub> = '+Cg+' (ตาราง 5-8, '+k+' วงจร) → I<sub>z</sub> = '+fmt(Iz)+' A <span class="okc">≥ I<sub>n</sub> ผ่าน</span>');
 st.push('แรงดันตก = '+VD[ph][idx]+(vdf>1?' × 1.066':'')+' mV/A/m × '+fmt(IB,2)+' A × '+L+' m = '+fmt(vd,2)+' V ('+fmt(pc,2)+'%)');
 if(fl)st.push('ท่อ: '+nPh*k+' × '+s+' mm² + '+k+' × '+G+' mm² (สายดิน) → ท่อ '+fl.d+' mm ('+INCH[fl.d]+') ตามตาราง C1');
 if(t==='pvc')st.push('<span class="note">IEC 01 ห้ามร้อยท่อฝังดิน หากเดินใต้ดินให้ใช้ NYY/CV</span>');
 steps.innerHTML=st.map(x=>'<li>'+x+'</li>').join('');
 }
+
+// panel / load schedule
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAMPLE=[['แสงสว่าง ชั้น 1',1,1.2,0.9,1,25,'A'],['เต้ารับ ชั้น 1',1,1.8,0.9,0,30,'A'],['แอร์ห้องประชุม 18,000 BTU',1,1.9,0.85,1,20,'A'],['เครื่องทำน้ำอุ่น',1,4.5,1,0,15,'A'],['ปั๊มน้ำ',3,2.2,0.8,1,40,'A'],['AHU ชั้น 2',3,7.5,0.85,1,35,'A']];
+let LD;
+try{LD=JSON.parse(localStorage.getItem('eitLoads')||'null')}catch(e){LD=null}
+if(!Array.isArray(LD))LD=SAMPLE.map(r=>r.slice());
+const save=()=>{try{localStorage.setItem('eitLoads',JSON.stringify(LD))}catch(e){}};
+function rowsUI(){
+$('lrows').innerHTML=LD.map((r,i)=>'<div class="lrow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+
+'<label class="nm">ชื่อโหลด<input data-f="0" value="'+esc(r[0])+'"></label>'+
+'<label>ระบบ<select data-f="1"><option value="1"'+(r[1]==1?' selected':'')+'>1φ</option><option value="3"'+(r[1]==3?' selected':'')+'>3φ</option></select></label>'+
+'<label>kW<input data-f="2" type="number" step="any" min="0" value="'+esc(r[2])+'"></label>'+
+'<label>PF<input data-f="3" type="number" step="0.01" min="0.1" max="1" value="'+esc(r[3])+'"></label>'+
+'<label>ยาว (m)<input data-f="5" type="number" step="any" min="0" value="'+esc(r[5])+'"></label>'+
+'<label>เฟส<select data-f="6">'+['A','L1','L2','L3'].map(p=>'<option value="'+p+'"'+(r[6]===p?' selected':'')+'>'+(p==='A'?'อัตโนมัติ':p)+'</option>').join('')+'</select></label>'+
+'<label class="chk"><input data-f="4" type="checkbox"'+(r[4]?' checked':'')+'>ต่อเนื่อง</label>'+
+'<button type="button" data-del aria-label="ลบโหลด '+(i+1)+'">✕</button></div>').join('');
+}
+$('lrows').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.closest('.lrow');if(f==null||!row)return;const r=LD[+row.dataset.i];
+ r[f]=f==='4'?(el.checked?1:0):(f==='0'||f==='6')?el.value:parseFloat(el.value);if(f==='1'&&el.value==='3')r[6]='A';save();panel()});
+$('lrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;LD.splice(+e.target.closest('.lrow').dataset.i,1);save();rowsUI();panel()});
+$('addL').onclick=()=>{LD.push(['โหลดใหม่',1,1,0.9,0,20,'A']);save();rowsUI();panel();const q=$('lrows').querySelectorAll('.lrow input');q[q.length-5]?.focus()};
+$('resetL').onclick=()=>{LD=SAMPLE.map(r=>r.slice());save();rowsUI();panel()};
+$('pf0').addEventListener('input',panel);$('pf1').addEventListener('input',panel);
+['pf0','pf1'].forEach(id=>$(id).addEventListener('submit',e=>e.preventDefault()));
+let CSV='';
+function panel(){
+const P={t:$('p_cab').value,g:$('p_grp').value,amb:n('p_amb'),minsz:n('p_min'),lim:n('p_vdb')||3,k:Math.max(1,Math.round(n('p_k')||1))};
+const ph={L1:0,L2:0,L3:0};
+const calcd=LD.map(r=>{const p3=r[1]==3,kw=r[2]||0,pf=Math.min(Math.max(r[3]||1,0.1),1),VA=kw*1000/pf,V=p3?400:230;
+ return {r,p3,VA,V,IB:p3?VA/(Math.sqrt(3)*400):VA/230}});
+calcd.forEach(c=>{if(c.p3){ph.L1+=c.VA/3;ph.L2+=c.VA/3;ph.L3+=c.VA/3}else if(c.r[6]!=='A'){ph[c.r[6]]+=c.VA}});
+calcd.filter(c=>!c.p3&&c.r[6]==='A').sort((a,b)=>b.VA-a.VA).forEach(c=>{const m=Object.keys(ph).reduce((a,b)=>ph[a]<=ph[b]?a:b);c.as=m;ph[m]+=c.VA});
+// feeder first so total VD can be shown per row
+const Iph={L1:ph.L1/230,L2:ph.L2/230,L3:ph.L3/230},Imax=Math.max(Iph.L1,Iph.L2,Iph.L3),Iavg=(Iph.L1+Iph.L2+Iph.L3)/3;
+const df=Math.min(Math.max(n('f_df')||100,10),100)/100,fIB=Imax*df;
+const fd=design({ph:3,V:400,IB:fIB,cont:$('f_cont').checked,t:$('f_cab').value,g:P.g,amb:P.amb,k:1,minsz:P.minsz,L:n('f_len')||0,lim:n('f_vd')||2,neu:true});
+const fpc=fd.err?0:fd.pc;
+const head=['#','โหลด','ระบบ/เฟส','kVA','I<sub>B</sub> (A)','เบรกเกอร์','สาย','สายดิน','ท่อ','VD วงจร','VD รวม','สถานะ'];
+const csvH=['#','โหลด','ระบบ/เฟส','kVA','IB (A)','เบรกเกอร์ (A)','สาย','สายดิน (mm2)','ท่อ (mm)','VD วงจร (%)','VD รวม (%)','สถานะ'];
+const rows=[],csv=[csvH.join('\t')];
+calcd.forEach((c,i)=>{const r=c.r;
+ const d=design({ph:c.p3?3:1,V:c.V,IB:c.IB,cont:!!r[4],t:P.t,g:P.g,amb:P.amb,k:P.k,minsz:P.minsz,L:r[5]||0,lim:P.lim,neu:true});
+ const phl=c.p3?'3φ L1-L2-L3':'1φ '+(c.as||r[6]);
+ if(d.err){rows.push('<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+phl+'</td><td>'+fmt(c.VA/1000,2)+'</td><td>'+fmt(c.IB)+'</td><td colspan="7" class="x">'+d.err+'</td></tr>');csv.push([i+1,r[0],phl,fmt(c.VA/1000,2),fmt(c.IB),d.err].join('\t'));return}
+ const tot=d.pc+fpc,ok=tot<=5;
+ const cells=[i+1,esc(r[0]),phl,fmt(c.VA/1000,2),fmt(c.IB),d.In+' A',d.nPh+'×'+d.s+' mm²',d.G+' mm²',d.fl?d.fl.d+' mm':'แยกท่อ',fmt(d.pc,2)+'%',fmt(tot,2)+'%',ok?'ผ่าน':'VD รวมเกิน 5%'];
+ rows.push('<tr>'+cells.map((x,j)=>'<td'+(j===11?' class="'+(ok?'o':'x')+'"':'')+'>'+x+'</td>').join('')+'</tr>');
+ csv.push([i+1,r[0],phl,fmt(c.VA/1000,2),fmt(c.IB),d.In,d.nPh+'x'+d.s,d.G,d.fl?d.fl.d:'-',fmt(d.pc,2),fmt(tot,2),ok?'ผ่าน':'เกิน'].join('\t'));
+});
+const totVA=ph.L1+ph.L2+ph.L3;
+rows.push('<tr><th></th><th>รวม '+LD.length+' วงจร</th><th></th><th>'+fmt(totVA/1000,2)+'</th><th colspan="8"></th></tr>');
+$('ptab').innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('');
+CSV=csv.join('\n');
+// phase balance
+const imb=Iavg?(Imax-Iavg)/Iavg*100:0;
+$('phs').innerHTML=['L1','L2','L3'].map(p=>'<div class="ph"><b>'+p+'</b><div class="bar"><i style="width:'+(Imax?Iph[p]/Imax*100:0)+'%"></i></div><span>'+fmt(ph[p]/1000,2)+' kVA · '+fmt(Iph[p])+' A</span></div>').join('')+
+'<p class="note">ความไม่สมดุล '+fmt(imb,1)+'% จากค่าเฉลี่ย'+(imb>10?' <span class="warn">— ควรย้ายโหลด 1 เฟส</span>':'')+'</p>';
+// feeder plate
+$('fsum').textContent='รวม '+fmt(totVA/1000,2)+' kVA';
+if(fd.err){['fCB','fW','fG','fC'].forEach(id=>$(id).textContent='–');$('fsteps').innerHTML='<li class="warn">'+fd.err+'</li>';return}
+$('fCB').textContent=fd.In+' A';$('fCBn').textContent='3P · ≥ '+fmt(fd.need)+' A';
+$('fW').textContent='4 × '+fd.s+' mm²';$('fWn').textContent=($('f_cab').value==='pvc'?'IEC 01':'XLPE')+(fd.why?' · '+fd.why:'');
+$('fG').textContent=fd.G+' mm²';$('fC').textContent=fd.fl?fd.fl.d+' mm':'แยกท่อ';$('fCn').textContent=fd.fl?INCH[fd.fl.d]:'';
+$('fsteps').innerHTML=['กระแสเฟสสูงสุด '+fmt(Imax,2)+' A × ดีมานด์แฟกเตอร์ '+fmt(df*100,0)+'% = I<sub>B</sub> '+fmt(fIB,2)+' A',
+ 'I<sub>z</sub> = '+fd.It+' × '+fd.Ca+' × '+fd.Cg+' = '+fmt(fd.Iz)+' A ≥ '+fd.In+' A',
+ 'แรงดันตกสายป้อน '+fmt(fd.vd,2)+' V = '+fmt(fd.pc,2)+'% (ระยะสูงสุด '+fmt(fd.Lmax,0)+' m)',
+ 'ใช้แรงดันตกสายป้อนนี้บวกกับแต่ละวงจรย่อยในคอลัมน์ "VD รวม"'].map(x=>'<li>'+x+'</li>').join('');
+}
+$('copyL').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('copymsg').textContent='คัดลอกแล้ว — วางใน Excel ได้เลย'}catch(e){$('copymsg').textContent='เบราว์เซอร์ไม่อนุญาตให้คัดลอก'}};
+rowsUI();
 
 // conduit view
 const CS=Object.keys(CI);
@@ -263,11 +402,11 @@ $('tG').innerHTML='<tr><th>เบรกเกอร์ไม่เกิน (A)<
 $('cbl').textContent='พิกัดเบรกเกอร์ที่ใช้เลือก (A): '+CB.join(', ')+' — ปรับให้ตรงกับรุ่นที่ใช้จริงได้';
 
 // routing
-function route(){const h=(location.hash||'#sizing').slice(1);const id=['sizing','conduit','tables'].includes(h)?h:'sizing';
+function route(){const h=(location.hash||'#sizing').slice(1);const id=['sizing','panel','conduit','tables'].includes(h)?h:'sizing';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}
 addEventListener('hashchange',route);
-route();calc();ctab();mix();
+route();calc();ctab();mix();panel();
 }
 </script>
 </body>
