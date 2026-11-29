@@ -78,6 +78,9 @@ h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
 td.x{color:var(--bad);font-weight:700}td.o{color:var(--ok)}
 details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px}summary{padding:12px 14px;cursor:pointer;min-height:44px}details .scroll{padding:0 10px 10px}
 .sld{border:1px solid var(--line);border-radius:12px;margin:8px 0}#sld text{font-family:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.chips button,.chips a{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--field);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}.chips small{color:var(--mut);font-size:13px}.chips .on{background:var(--panel);color:#fff;border-color:var(--panel)}.chips .on small{color:#c9d6e4}
+.jump{display:flex;gap:18px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}.jump a{color:var(--ink);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+h2[id^="s-"]{scroll-margin-top:16px;border-top:3px solid var(--ink);padding-top:14px;margin-top:40px}
 .feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.feed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.big b{font-size:26px}}
@@ -87,10 +90,127 @@ details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px}summary{
 <header class="band"><div class="wrap">
 <h1>ออกแบบระบบไฟฟ้าอาคาร ตาม วสท. 2564</h1>
 <p>ใส่โหลดของแต่ละตู้ แล้วได้ตั้งแต่ขนาดหม้อแปลง สายเมน ตู้ MDB สายป้อนไปตู้ย่อย ไปจนถึงเบรกเกอร์และสายของทุกลูกย่อย พร้อมแรงดันตกสะสม ใช้ตารางจากมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564</p>
-<nav id="nav"><a href="#project">สรุปโครงการ</a><a href="#panel">ตารางโหลด</a><a href="#tx">หม้อแปลง &amp; MDB</a><a href="#sizing">วงจรเดี่ยว</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
+<nav id="nav"><a href="#project" data-v="project">โปรเจกต์</a><a href="#sizing" data-v="quick">คำนวณด่วน</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
+<section id="v-project" class="view">
+<h2 id="pjTitle" style="margin-top:4px">สรุปโครงการ</h2>
+<p class="note" id="pjLead"></p>
+<nav class="scroll jump"><a href="#s-panels">1. ตู้และโหลด</a><a href="#s-tx">2. หม้อแปลงและ MDB</a><a href="#s-sum">3. สรุปผลทั้งโครงการ</a><a href="#s-set">ค่าตั้งการออกแบบ</a></nav>
+<div class="scroll sld"><div id="sldBox"><svg id="sld" role="img" aria-label="ไดอะแกรมเส้นเดี่ยว"></svg></div></div>
+
+<h2 id="s-panels">1. ตู้ย่อยและโหลด</h2>
+<div class="chips" id="pchips"></div>
+<form id="pf0" autocomplete="off">
+<div class="feed">
+<label>ชื่อตู้<input id="p_name"></label>
+<label>ตำแหน่ง/ชั้น<input id="p_fl"></label>
+<label>ระยะสายป้อนจาก MDB (m)<input id="p_len" type="number" min="0" step="any"></label>
+<label>ดีมานด์แฟกเตอร์ของตู้ (%)<input id="p_df" type="number" min="10" max="100"></label>
+<div class="tools" style="margin:18px 0 0;grid-column:span 2"><button type="button" id="pDel">ลบตู้นี้</button></div>
+</div>
+</form>
+<div id="lrows"></div>
+<div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตารางตู้นี้</button><span class="note" id="copymsg"></span></div>
+<p class="note">เลือก "ประเภท" แล้วใส่จำนวนกับขนาดที่รู้ (BTU, จำนวนดวง, จำนวนจุดเต้ารับ, HP, วัตต์ หรือแอมป์จากป้ายชื่อ) ระบบจะแปลงเป็น kW ให้ ถ้ารู้ kW อยู่แล้วเลือก "กำหนดเอง"</p>
+<h3>ลูกย่อยของตู้นี้</h3>
+<div class="scroll"><table id="ptab"></table></div>
+<div class="grid" style="margin-top:20px">
+<div><h3 style="margin-top:0">สมดุลเฟส</h3><div id="phs"></div></div>
+<div class="plate">
+<div class="hd"><b id="fTitle">สายป้อนของตู้</b><span id="fsum"></span></div>
+<div class="big">
+<div><small>เบรกเกอร์ที่ MDB</small><b class="acc" id="fCB">–</b><span id="fCBn"></span></div>
+<div><small>สายป้อน</small><b id="fW">–</b><span id="fWn"></span></div>
+<div><small>สายดิน</small><b id="fG">–</b><span>ตาราง 4-2</span></div>
+<div><small>ท่อ</small><b id="fC">–</b><span id="fCn"></span></div>
+</div>
+<ol class="steps" id="fsteps"></ol>
+</div>
+</div>
+
+<h2 id="s-tx">2. หม้อแปลงและตู้ MDB</h2>
+<div class="grid">
+<form id="txf" autocomplete="off">
+<fieldset><legend>โหลดที่หม้อแปลงจ่าย</legend>
+<div id="txPanels" class="note"></div>
+<p class="note" style="margin:8px 0">ดีมานด์ของตู้ = กระแสเฟสสูงสุด × ดีมานด์แฟกเตอร์ คิดเทียบเป็น 3 เฟส. โหลดอื่นที่ไม่ได้ทำตารางโหลด (เช่น Chiller, อาคารอื่น):</p>
+<div id="txrows"></div>
+<div class="tools"><button type="button" id="txAdd">+ เพิ่มโหลดอื่น</button></div>
+<label>ดีมานด์ที่ MDB (ความไม่พร้อมกันระหว่างตู้, %)<input id="tx_mdf" type="number" value="100" min="10" max="100"></label>
+</fieldset>
+<fieldset><legend>หม้อแปลง</legend>
+<div class="row2">
+<label>เผื่อโหลดอนาคต (%)<input id="tx_gr" type="number" value="20" min="0" max="200"></label>
+<label>ใช้งานไม่เกิน (%)<input id="tx_ld" type="number" value="80" min="30" max="100"></label>
+</div>
+<div class="row2">
+<label>แรงดันด้านแรงสูง<select id="tx_hv"><option value="22">22 kV (กฟภ.)</option><option value="33">33 kV (กฟภ.)</option><option value="24">24 kV (กฟน.)</option><option value="12">12 kV (กฟน.)</option></select></label>
+<label>แรงดันด้านแรงต่ำ (V)<input id="tx_lv" type="number" value="400"></label>
+</div>
+<div class="row2">
+<label>%Z (เว้นว่าง = อัตโนมัติ)<input id="tx_z" type="number" step="0.1" min="1" max="12" placeholder="อัตโนมัติ"></label>
+<label>กำหนดขนาดเอง<select id="tx_fix"><option value="">อัตโนมัติ</option></select></label>
+</div>
+</fieldset>
+<fieldset><legend>สายเมน หม้อแปลง → MDB</legend>
+<div class="row2">
+<label>ความยาว (m)<input id="m_len" type="number" value="20" min="0" step="any"></label>
+<label>แรงดันตกที่ยอมให้ (%)<input id="m_vd" type="number" value="1" step="0.5" min="0.5"></label>
+</div>
+<label>ชนิดสาย<select id="m_cab"><option value="xlpe">XLPE แกนเดียว ร้อยท่อ (ชุดละท่อ)</option><option value="pvc">IEC 01 ร้อยท่อ (ชุดละท่อ)</option></select></label>
+</fieldset>
+</form>
+<div class="plate">
+<div class="hd"><b>หม้อแปลง 3 เฟส</b><span id="txsum"></span></div>
+<div class="big">
+<div><small>ขนาดหม้อแปลง</small><b class="acc" id="tK">–</b><span id="tKn"></span></div>
+<div><small>กระแสพิกัดด้านแรงต่ำ</small><b id="tI">–</b><span id="tIn"></span></div>
+<div><small>เมนเบรกเกอร์ MDB</small><b id="tCB">–</b><span id="tCBn"></span></div>
+<div><small>กระแสลัดวงจรที่ขั้วแรงต่ำ</small><b id="tSC">–</b><span>ค่าสูงสุด สมมติแหล่งจ่ายไม่จำกัด</span></div>
+<div><small>สายเมน</small><b id="tW" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tWn"></span></div>
+<div><small>สายดิน / ท่อ ต่อชุด</small><b id="tG" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tGn"></span></div>
+</div>
+<div class="meter"><div id="tM"></div><div class="bar"><i id="tB"></i></div></div>
+<ol class="steps" id="tsteps"></ol>
+</div>
+</div>
+<p class="note">ขนาดมาตรฐานตามข้อกำหนดหม้อแปลง 3 เฟสของ กฟภ. (50–2,000 kVA) และ 2,500 kVA. %Z อัตโนมัติใช้ค่าทั่วไปตาม IEC 60076-5 ควรแทนด้วยค่าจากป้ายชื่อ. สายเมนเดินสายขนานชุดละท่อ ใช้ตาราง 5-27/5-20 กลุ่ม 2 คูณ C<sub>g</sub> ตามจำนวนชุด (ประมาณ) — ถ้าใช้รางเคเบิลหรือบัสเวย์ให้ตรวจด้วยตารางของวิธีนั้น. ⚠ เกณฑ์ป้องกันด้านแรงสูงอิงตาราง 6-5 ยังไม่ได้ตรวจเทียบต้นฉบับ</p>
+
+<h2 id="s-sum">3. สรุปผลทั้งโครงการ</h2>
+<div class="tools"><button type="button" class="pri" id="copyPJ">คัดลอกสรุปทั้งโครงการ (วางใน Excel)</button><button type="button" id="resetL">เริ่มใหม่ด้วยโครงการตัวอย่าง</button><span class="note" id="pjmsg"></span></div>
+<h3>หม้อแปลงและสายเมนเข้าตู้ MDB</h3>
+<div class="scroll"><table id="pjMain"></table></div>
+<h3>ตู้ MDB — วงจรออกไปยังตู้ย่อย</h3>
+<div class="scroll"><table id="pjFeed"></table></div>
+<h3>ลูกย่อยในแต่ละตู้</h3>
+<div id="pjPanels"></div>
+<p class="note">แรงดันตกสะสม = สายเมน + สายป้อน + วงจรย่อย ต้องไม่เกิน 5% (ข้อ 3.6). ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6. โครงการตัวอย่างเป็นอาคารสำนักงาน 2 ชั้นกับห้องเครื่อง ระบบจำโครงการไว้ในเบราว์เซอร์นี้</p>
+
+<details id="s-set">
+<summary><b>ค่าตั้งการออกแบบ</b> — ชนิดสาย การติดตั้ง อุณหภูมิ แรงดันตก (ใช้ทั้งโครงการ)</summary>
+<form id="pfS" autocomplete="off" style="padding:0 14px 6px">
+<fieldset><legend>วงจรย่อย</legend>
+<div class="feed">
+<label>ชนิดสาย<select id="p_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
+<label>การติดตั้ง<select id="p_grp"><option value="2">กลุ่ม 2 เกาะผนัง</option><option value="1">กลุ่ม 1 ในผนังฉนวน</option></select></label>
+<label>อุณหภูมิโดยรอบ (°C)<input id="p_amb" type="number" value="40" min="11" max="70"></label>
+<label>สายเล็กสุด (mm²)<select id="p_min"><option>1.5</option><option selected>2.5</option><option>4</option></select></label>
+<label>แรงดันตกวงจรย่อย (%)<input id="p_vdb" type="number" value="3" step="0.5" min="0.5"></label>
+<label>วงจรร่วมท่อเดียวกัน<input id="p_k" type="number" value="1" min="1" max="20"></label>
+</div></fieldset>
+<fieldset><legend>สายป้อน MDB → ตู้ย่อย</legend>
+<div class="feed">
+<label>แรงดันตกสายป้อน (%)<input id="f_vd" type="number" value="2" step="0.5" min="0.5"></label>
+<label>ชนิดสายป้อน<select id="f_cab"><option value="xlpe">XLPE</option><option value="pvc">IEC 01 (PVC)</option></select></label>
+<label class="chk" style="margin-top:28px"><input id="f_cont" type="checkbox" checked>คิดเป็นโหลดต่อเนื่อง (×1.25)</label>
+</div></fieldset>
+</form>
+</details>
+</section>
+
+<nav class="chips" id="qnav"><a href="#sizing">ขนาดสายและเบรกเกอร์</a><a href="#conduit">ท่อร้อยสาย</a><a href="#tables">ตารางอ้างอิง</a></nav>
 <section id="v-sizing" class="view">
 <div class="grid">
 <form id="f" autocomplete="off">
@@ -146,127 +266,11 @@ details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px}summary{
 </div>
 </section>
 
-<section id="v-project" class="view">
-<h2 id="pjTitle">สรุปโครงการ</h2>
-<p class="note" id="pjLead"></p>
-<div class="scroll sld"><div id="sldBox"><svg id="sld" role="img" aria-label="ไดอะแกรมเส้นเดี่ยว"></svg></div></div>
-<div class="tools"><button type="button" class="pri" id="copyPJ">คัดลอกสรุปทั้งโครงการ (วางใน Excel)</button><span class="note" id="pjmsg"></span></div>
-<h3>1. หม้อแปลงและสายเมนเข้าตู้ MDB</h3>
-<div class="scroll"><table id="pjMain"></table></div>
-<h3>2. ตู้ MDB — วงจรออกไปยังตู้ย่อย</h3>
-<div class="scroll"><table id="pjFeed"></table></div>
-<h3>3. ลูกย่อยในแต่ละตู้</h3>
-<div id="pjPanels"></div>
-<p class="note">แรงดันตกสะสม = สายเมน + สายป้อน + วงจรย่อย ต้องไม่เกิน 5% (ข้อ 3.6). แก้โหลดในหน้า "ตารางโหลด" และเงื่อนไขหม้อแปลง/สายเมนในหน้า "หม้อแปลง & MDB"</p>
-</section>
 
-<section id="v-panel" class="view">
-<h2>ตารางโหลดของแต่ละตู้</h2>
-<form id="pf0" autocomplete="off">
-<fieldset><legend>เลือกตู้</legend>
-<div class="feed">
-<label>ตู้ที่กำลังแก้<select id="psel"></select></label>
-<label>ชื่อตู้<input id="p_name"></label>
-<label>ตำแหน่ง/ชั้น<input id="p_fl"></label>
-<label>ระยะสายป้อนจาก MDB (m)<input id="p_len" type="number" min="0" step="any"></label>
-<label>ดีมานด์แฟกเตอร์ของตู้ (%)<input id="p_df" type="number" min="10" max="100"></label>
-<div class="tools" style="margin:18px 0 0"><button type="button" id="pAdd">+ เพิ่มตู้</button><button type="button" id="pDel">ลบตู้นี้</button></div>
-</div></fieldset>
-<fieldset><legend>ค่าตั้งวงจรย่อย — ใช้ทั้งโครงการ</legend>
-<div class="feed">
-<label>ชนิดสาย<select id="p_cab"><option value="pvc">IEC 01 (PVC)</option><option value="xlpe">XLPE</option></select></label>
-<label>การติดตั้ง<select id="p_grp"><option value="2">กลุ่ม 2 เกาะผนัง</option><option value="1">กลุ่ม 1 ในผนังฉนวน</option></select></label>
-<label>อุณหภูมิโดยรอบ (°C)<input id="p_amb" type="number" value="40" min="11" max="70"></label>
-<label>สายเล็กสุด (mm²)<select id="p_min"><option>1.5</option><option selected>2.5</option><option>4</option></select></label>
-<label>แรงดันตกวงจรย่อย (%)<input id="p_vdb" type="number" value="3" step="0.5" min="0.5"></label>
-<label>วงจรร่วมท่อเดียวกัน<input id="p_k" type="number" value="1" min="1" max="20"></label>
-</div></fieldset>
-</form>
-<div id="lrows"></div>
-<div class="tools"><button type="button" class="pri" id="addL">+ เพิ่มโหลด</button><button type="button" id="copyL">คัดลอกตารางตู้นี้</button><button type="button" id="resetL">เริ่มใหม่ด้วยโครงการตัวอย่าง</button><span class="note" id="copymsg"></span></div>
-<p class="note">เลือก "ประเภท" แล้วใส่จำนวนกับขนาดที่รู้ (BTU, จำนวนดวง, จำนวนจุดเต้ารับ, HP, วัตต์ หรือแอมป์จากป้ายชื่อ) ระบบจะแปลงเป็น kW ให้ ถ้ารู้ kW อยู่แล้วเลือก "กำหนดเอง". โครงการตัวอย่างเป็นอาคารสำนักงาน 2 ชั้นกับห้องเครื่อง แก้ไขหรือลบได้ ระบบจำโครงการไว้ในเบราว์เซอร์นี้</p>
-<h3>ลูกย่อยของตู้นี้</h3>
-<div class="scroll"><table id="ptab"></table></div>
-<div class="grid" style="margin-top:24px">
-<div>
-<h3 style="margin-top:0">สมดุลเฟส</h3>
-<div id="phs"></div>
-<form id="pf1" autocomplete="off" style="margin-top:16px">
-<fieldset><legend>สายป้อน MDB → ตู้ย่อย — ใช้ทั้งโครงการ</legend>
-<div class="row2">
-<label>แรงดันตกสายป้อน (%)<input id="f_vd" type="number" value="2" step="0.5" min="0.5"></label>
-<label>ชนิดสายป้อน<select id="f_cab"><option value="xlpe">XLPE</option><option value="pvc">IEC 01 (PVC)</option></select></label>
-</div>
-<label class="chk"><input id="f_cont" type="checkbox" checked>คิดเป็นโหลดต่อเนื่อง (×1.25)</label>
-</fieldset></form>
-</div>
-<div class="plate">
-<div class="hd"><b id="fTitle">สายป้อนของตู้</b><span id="fsum"></span></div>
-<div class="big">
-<div><small>เบรกเกอร์ที่ MDB</small><b class="acc" id="fCB">–</b><span id="fCBn"></span></div>
-<div><small>สายป้อน</small><b id="fW">–</b><span id="fWn"></span></div>
-<div><small>สายดิน</small><b id="fG">–</b><span>ตาราง 4-2</span></div>
-<div><small>ท่อ</small><b id="fC">–</b><span id="fCn"></span></div>
-</div>
-<ol class="steps" id="fsteps"></ol>
-</div>
-</div>
-<p class="note">ดีมานด์แฟกเตอร์ตั้งเองตามบทที่ 2 ของ วสท. วงจรมอเตอร์ต้องตรวจเพิ่มตามบทที่ 6 (กระแสเริ่มเดิน, ขนาดเครื่องป้องกันลัดวงจร)</p>
-</section>
 
-<section id="v-tx" class="view">
-<h2>หม้อแปลงและตู้ MDB</h2>
-<div class="grid">
-<div>
-<form id="txf" autocomplete="off">
-<fieldset><legend>โหลดที่หม้อแปลงจ่าย</legend>
-<div id="txPanels" class="note"></div>
-<p class="note" style="margin:8px 0">ดีมานด์ของตู้ = กระแสเฟสสูงสุด × ดีมานด์แฟกเตอร์ คิดเทียบเป็น 3 เฟส. โหลดอื่นที่ไม่ได้ทำตารางโหลด (เช่น Chiller, อาคารอื่น):</p>
-<div id="txrows"></div>
-<div class="tools"><button type="button" id="txAdd">+ เพิ่มโหลดอื่น</button></div>
-<label>ดีมานด์ที่ MDB (ความไม่พร้อมกันระหว่างตู้, %)<input id="tx_mdf" type="number" value="100" min="10" max="100"></label>
-</fieldset>
-<fieldset><legend>เงื่อนไขหม้อแปลง</legend>
-<div class="row2">
-<label>เผื่อโหลดอนาคต (%)<input id="tx_gr" type="number" value="20" min="0" max="200"></label>
-<label>ใช้งานหม้อแปลงไม่เกิน (%)<input id="tx_ld" type="number" value="80" min="30" max="100"></label>
-</div>
-<div class="row2">
-<label>แรงดันด้านแรงสูง<select id="tx_hv"><option value="22">22 kV (กฟภ.)</option><option value="33">33 kV (กฟภ.)</option><option value="24">24 kV (กฟน.)</option><option value="12">12 kV (กฟน.)</option></select></label>
-<label>แรงดันด้านแรงต่ำ (V)<input id="tx_lv" type="number" value="400"></label>
-</div>
-<div class="row2">
-<label>%Z (เว้นว่าง = อัตโนมัติ)<input id="tx_z" type="number" step="0.1" min="1" max="12" placeholder="อัตโนมัติ"></label>
-<label>กำหนดขนาดเอง (kVA)<select id="tx_fix"><option value="">อัตโนมัติ</option></select></label>
-</div>
-</fieldset>
-<fieldset><legend>สายเมน หม้อแปลง → MDB</legend>
-<div class="row2">
-<label>ความยาว (m)<input id="m_len" type="number" value="20" min="0" step="any"></label>
-<label>แรงดันตกที่ยอมให้ (%)<input id="m_vd" type="number" value="1" step="0.5" min="0.5"></label>
-</div>
-<label>ชนิดสาย<select id="m_cab"><option value="xlpe">XLPE แกนเดียว ร้อยท่อ (ชุดละท่อ)</option><option value="pvc">IEC 01 ร้อยท่อ (ชุดละท่อ)</option></select></label>
-</fieldset>
-</form>
-</div>
-<div>
-<div class="plate">
-<div class="hd"><b>หม้อแปลง 3 เฟส</b><span id="txsum"></span></div>
-<div class="big">
-<div><small>ขนาดหม้อแปลง</small><b class="acc" id="tK">–</b><span id="tKn"></span></div>
-<div><small>กระแสพิกัดด้านแรงต่ำ</small><b id="tI">–</b><span id="tIn"></span></div>
-<div><small>เมนเบรกเกอร์ MDB</small><b id="tCB">–</b><span id="tCBn"></span></div>
-<div><small>กระแสลัดวงจรที่ขั้วแรงต่ำ</small><b id="tSC">–</b><span>ค่าสูงสุด สมมติแหล่งจ่ายไม่จำกัด</span></div>
-<div><small>สายเมน</small><b id="tW" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tWn"></span></div>
-<div><small>สายดิน / ท่อ ต่อชุด</small><b id="tG" style="font-size:clamp(20px,3vw,30px)">–</b><span id="tGn"></span></div>
-</div>
-<div class="meter"><div id="tM"></div><div class="bar"><i id="tB"></i></div></div>
-<ol class="steps" id="tsteps"></ol>
-</div>
-</div>
-</div>
-<p class="note">ขนาดมาตรฐานตามข้อกำหนดหม้อแปลง 3 เฟสของ กฟภ. (50–2,000 kVA) และ 2,500 kVA. %Z อัตโนมัติใช้ค่าทั่วไปตาม IEC 60076-5 (≤630 kVA 4%, ≤1,250 kVA 5%, ≤2,500 kVA 6%) ควรแทนด้วยค่าจากป้ายชื่อ. สายเมนออกแบบให้รับพิกัดเมนเบรกเกอร์ เดินสายขนานชุดละท่อ ใช้ตาราง 5-27/5-20 กลุ่ม 2 คูณ C<sub>g</sub> ตามจำนวนชุด (ประมาณ) — งานจริงมักใช้รางเคเบิลหรือบัสเวย์ ให้ตรวจด้วยตารางของวิธีติดตั้งนั้น. ⚠ เกณฑ์ป้องกันด้านแรงสูงอิงตาราง 6-5 ยังไม่ได้ตรวจเทียบต้นฉบับ</p>
-</section>
+
+
+
 
 <section id="v-conduit" class="view">
 <h2>ท่อนี้เดินสายได้กี่เส้น</h2>
@@ -453,7 +457,7 @@ function projCalc(){
 
 // ===== load schedule page =====
 const inp=(f,v,lab,dis,extra)=>'<label>'+lab+'<input data-f="'+f+'" type="number" step="any" min="0" value="'+(v==null?'':esc(v))+'"'+(dis?' disabled':'')+(extra||'')+'></label>';
-function pselUI(){const p=PJ.panels[PJ.cur];$('psel').innerHTML=PJ.panels.map((q,i)=>'<option value="'+i+'"'+(i===PJ.cur?' selected':'')+'>'+esc(q.n)+' · '+esc(q.fl)+'</option>').join('');
+function pselUI(){const p=PJ.panels[PJ.cur];$('pchips').innerHTML=PJ.panels.map((q,i)=>'<button type="button" data-p="'+i+'"'+(i===PJ.cur?' class="on" aria-pressed="true"':'')+'>'+esc(q.n)+' <small>'+esc(q.fl)+'</small></button>').join('')+'<button type="button" id="pAdd">+ เพิ่มตู้</button>';
  $('p_name').value=p.n;$('p_fl').value=p.fl;$('p_len').value=p.len;$('p_df').value=p.df;$('fTitle').textContent='สายป้อน MDB → '+p.n}
 function rowsUI(){
 $('lrows').innerHTML=LD.map((r,i)=>{const t=TY[r[7]]?r[7]:'custom',T=TY[t],K=kwOf(r);
@@ -479,14 +483,15 @@ $('lrows').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,row=el.
 $('lrows').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;LD.splice(+e.target.closest('.lrow').dataset.i,1);save();rowsUI();refresh()});
 $('addL').onclick=()=>{LD.push(['โหลดใหม่',1,0,0.85,1,20,'A','ac',1,12000,11]);save();rowsUI();refresh();const q=$('lrows').querySelectorAll('.lrow [data-f="0"]');q[q.length-1]?.select()};
 $('resetL').onclick=()=>{PJ=SAMPLEPJ();LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
-$('psel').onchange=()=>{PJ.cur=+$('psel').value;LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh()};
+$('pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pAdd'){PJ.panels.push({n:'LP-'+(PJ.panels.length+1),fl:'ชั้น '+PJ.panels.length,len:30,df:100,loads:[['แสงสว่าง',1,0,0.9,1,25,'A','light',20,18]]});PJ.cur=PJ.panels.length-1}
+ else PJ.cur=+b.dataset.p;
+ LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh();if(b.id==='pAdd')$('p_name').select()});
 ['p_name','p_fl','p_len','p_df'].forEach(id=>$(id).addEventListener('input',()=>{const p=PJ.panels[PJ.cur];p.n=$('p_name').value;p.fl=$('p_fl').value;p.len=parseFloat($('p_len').value)||0;p.df=parseFloat($('p_df').value)||100;
- const o=$('psel').options[PJ.cur];if(o)o.textContent=p.n+' · '+p.fl;$('fTitle').textContent='สายป้อน MDB → '+p.n;save();refresh()}));
-$('pAdd').onclick=()=>{PJ.panels.push({n:'LP-'+(PJ.panels.length+1),fl:'ชั้น '+(PJ.panels.length+1),len:30,df:100,loads:[['แสงสว่าง',1,0,0.9,1,25,'A','light',20,18]]});PJ.cur=PJ.panels.length-1;LD=PJ.panels[PJ.cur].loads;save();pselUI();rowsUI();refresh();$('p_name').select()};
+ const o=$('pchips').querySelector('[data-p="'+PJ.cur+'"]');if(o)o.innerHTML=esc(p.n)+' <small>'+esc(p.fl)+'</small>';$('fTitle').textContent='สายป้อน MDB → '+p.n;save();refresh()}));
 $('pDel').onclick=()=>{if(PJ.panels.length<2){$('copymsg').textContent='ต้องมีอย่างน้อย 1 ตู้';return}PJ.panels.splice(PJ.cur,1);PJ.cur=0;LD=PJ.panels[0].loads;save();pselUI();rowsUI();refresh()};
-['pf0','pf1','txf'].forEach(id=>{$(id).addEventListener('submit',e=>e.preventDefault())});
-$('pf0').addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('p_')&&!['p_name','p_fl','p_len','p_df'].includes(e.target.id))refresh()});
-$('pf1').addEventListener('input',refresh);
+['pf0','pfS','txf'].forEach(id=>{$(id).addEventListener('submit',e=>e.preventDefault())});
+$('pfS').addEventListener('input',refresh);
 let CSV='';
 const cabTxt=(t)=>t==='pvc'?'IEC 01':'XLPE';
 function panelUI(R){
@@ -626,9 +631,15 @@ $('tG').innerHTML='<tr><th>เบรกเกอร์ไม่เกิน (A)<
 $('cbl').textContent='พิกัดเบรกเกอร์ที่ใช้เลือก (A): '+CB.join(', ')+' — ปรับให้ตรงกับรุ่นที่ใช้จริงได้';
 
 // routing
-function route(){const h=(location.hash||'#project').slice(1);const id=['project','panel','tx','sizing','conduit','tables'].includes(h)?h:'project';
+function route(){const h=(location.hash||'#project').slice(1);const quick=['sizing','conduit','tables'];
+ if(!quick.includes(h)&&h!=='project'){if(!$('v-project').classList.contains('on'))show('project');return}
+ show(h)}
+function show(id){const quick=['sizing','conduit','tables'].includes(id);
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+id));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}
+ $('qnav').style.display=quick?'flex':'none';
+ document.querySelectorAll('#qnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(quick?'quick':'project')));
+ if(id==='project'&&lastR)drawSLD(lastR)}
 addEventListener('hashchange',route);
 route();calc();ctab();mix();refresh();
 }
