@@ -183,7 +183,7 @@ tr.m-lab td:nth-child(7),tr.m-mat td:nth-child(9){text-decoration:line-through;c
 </div>
 
 <section id="v-projects" class="view">
-<div class="vh"><h1>โปรเจกต์ทั้งหมด</h1><p>สร้างโปรเจกต์ใหม่ เปิดงานเดิม เปลี่ยนชื่อ ทำสำเนา หรือส่งต่อให้ทีม ทุกโปรเจกต์บันทึกอัตโนมัติ พร้อมค่าตั้งการออกแบบของแต่ละงาน และราคา BOQ</p><p class="note">☁ เข้าสู่ระบบด้วยบัญชี Google แล้วโปรเจกต์และราคา BOQ จะเก็บใน Firebase ของคุณเอง เปิดจากโทรศัพท์หรือคอมฯ เครื่องไหนก็เห็นชุดเดียวกัน</p><div class="card" style="margin-top:10px"><p class="note" id="fbWho" style="margin:0 0 8px"></p><div class="tools" style="margin:0"><button type="button" class="pri" id="fbIn" hidden>เข้าสู่ระบบด้วย Google</button><button type="button" id="fbOut" hidden>ออกจากระบบ</button></div><details id="fbCfgBox" style="margin-top:10px"><summary>ตั้งค่า Firebase (ทำครั้งเดียว)</summary><p class="note">วาง firebaseConfig จาก Firebase console → Project settings → Your apps → SDK setup (วางทั้งก้อนได้เลย)</p><textarea id="fbCfgTxt" rows="7" style="width:100%" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea><div class="tools"><button type="button" class="pri" id="fbSave">บันทึกค่า</button></div><p class="note" id="fbMsg"></p></details></div><p class="note" hidden></p></div>
+<div class="vh"><h1>โปรเจกต์ทั้งหมด</h1><p>สร้างโปรเจกต์ใหม่ เปิดงานเดิม เปลี่ยนชื่อ ทำสำเนา หรือส่งต่อให้ทีม ทุกโปรเจกต์บันทึกอัตโนมัติ พร้อมค่าตั้งการออกแบบของแต่ละงาน และราคา BOQ</p><p class="note">☁ เข้าสู่ระบบด้วยบัญชี Google แล้วโปรเจกต์และราคา BOQ จะเก็บใน Firebase ของคุณเอง เปิดจากโทรศัพท์หรือคอมฯ เครื่องไหนก็เห็นชุดเดียวกัน</p><div class="card" style="margin-top:10px"><p class="note" id="fbWho" style="margin:0 0 8px"></p><form id="fbForm" autocomplete="on" hidden><div class="np" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label>อีเมล<input id="fbEmail" type="email" autocomplete="username" inputmode="email" placeholder="name@company.com" required></label><label>รหัสผ่าน (อย่างน้อย 6 ตัว)<input id="fbPass" type="password" autocomplete="current-password" minlength="6" required></label></div><div class="tools" style="margin:10px 0 0"><button type="submit" class="pri" id="fbLogin">เข้าสู่ระบบ</button><button type="button" id="fbSignup">สมัครด้วยอีเมลนี้</button><button type="button" id="fbForgot">ลืมรหัสผ่าน</button><button type="button" id="fbIn">เข้าด้วย Google</button></div><p class="note" id="fbAuthMsg" role="status" style="margin:8px 0 0"></p></form><div class="tools" style="margin:0"><button type="button" id="fbOut" hidden>ออกจากระบบ</button></div><details id="fbCfgBox" style="margin-top:10px"><summary>ตั้งค่า Firebase (ทำครั้งเดียว)</summary><p class="note">วาง firebaseConfig จาก Firebase console → Project settings → Your apps → SDK setup (วางทั้งก้อนได้เลย)</p><textarea id="fbCfgTxt" rows="7" style="width:100%" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea><div class="tools"><button type="button" class="pri" id="fbSave">บันทึกค่า</button></div><p class="note" id="fbMsg"></p></details></div><p class="note" hidden></p></div>
 <form class="card newpj" id="newPj" autocomplete="off"><h3 class="ct">สร้างโปรเจกต์ใหม่</h3>
 <div class="np"><label>ชื่อโปรเจกต์<input id="npName" placeholder="เช่น อาคารสำนักงาน 5 ชั้น บางนา" maxlength="80" required></label>
 <label>เริ่มจาก<select id="npTpl"><option value="blank">โปรเจกต์ว่าง (1 ตู้)</option><option value="sample">โครงการตัวอย่าง</option></select></label>
@@ -1359,8 +1359,10 @@ async function clInit(){const cfg=fbCfg();fbUI();
   await loadJs(B+'firebase-app-compat.js');await Promise.all([loadJs(B+'firebase-auth-compat.js'),loadJs(B+'firebase-firestore-compat.js')]);
   if(!firebase.apps.length)firebase.initializeApp(cfg);FBA=firebase.auth();const fs=firebase.firestore();
   try{await FBA.getRedirectResult()}catch(e){}
-  FBA.onAuthStateChanged(u=>{if(UNSUB){UNSUB();UNSUB=null}CL.col=null;CL.ready=false;fbUI(u);
-   if(!u){clSt('off','☁ เข้าสู่ระบบ','กดเพื่อเข้าสู่ระบบด้วยบัญชี Google แล้วโปรเจกต์จะซิงก์ทุกเครื่อง');return}
+  FBA.onAuthStateChanged(u=>{if(UNSUB){UNSUB();UNSUB=null}CL.col=null;CL.ready=false;CL.idx={list:[],del:{}};CL.dirty.clear();CL.idxDirty=false;CL.prDirty=false;clearTimeout(CL.t);CL.t=0;
+   if(u){let ow='';try{ow=localStorage.getItem('eitOwner')||''}catch(e){}if(ow&&ow!==u.uid)localWipe();try{localStorage.setItem('eitOwner',u.uid)}catch(e){}}
+   fbUI(u);
+   if(!u){clSt('off','☁ เข้าสู่ระบบ','กดเพื่อเข้าสู่ระบบ แล้วโปรเจกต์จะอยู่ในบัญชีของคุณและซิงก์ทุกเครื่อง');return}
    clSt('busy','☁ กำลังซิงก์…','กำลังโหลดโปรเจกต์ของ '+(u.email||''));
    CL.col=fs.collection('users').doc(u.uid).collection('eit');
    const to=setTimeout(()=>{if(!CL.ready)clSt('off','☁ ยังเชื่อมไม่ได้','ยังเชื่อม Firestore ไม่ได้ — งานเก็บในเครื่องนี้ก่อน จะซิงก์เมื่อเชื่อมได้')},10000);
@@ -1372,12 +1374,28 @@ async function clInit(){const cfg=fbCfg();fbUI();
     e=>{clearTimeout(to);clErr(e)})})
  }catch(e){clErr(e)}}
 async function fbSignIn(){if(!FBA)return;const p=new firebase.auth.GoogleAuthProvider();
- try{await FBA.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(p);else clSt('err','☁ เข้าระบบไม่ได้',(e&&e.code)||'เข้าสู่ระบบไม่สำเร็จ')}}
-function fbUI(u){const w=$('fbWho');if(!w)return;const bx=$('fbCfgBox');if(bx)bx.hidden=!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey);const has=!!fbCfg();$('fbOut').hidden=!u;$('fbIn').hidden=!has||!!u;
- w.textContent=!has?'ยังไม่ได้ตั้งค่า Firebase — โปรเจกต์เก็บในเครื่องนี้เท่านั้น':u?'เข้าสู่ระบบเป็น '+(u.email||u.uid)+' — โปรเจกต์ซิงก์ทุกเครื่องที่ใช้บัญชีนี้':'ยังไม่ได้เข้าสู่ระบบ — โปรเจกต์เก็บในเครื่องนี้เท่านั้น'}
-$('cloudSt').addEventListener('click',()=>{if(FBA&&!FBA.currentUser)fbSignIn();else if(!fbCfg())location.hash='#projects'});
+ try{await FBA.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))await FBA.signInWithRedirect(p);else aerr(e)}}
+function fbUI(u){const w=$('fbWho');if(!w)return;const bx=$('fbCfgBox');if(bx)bx.hidden=!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey);const has=!!fbCfg();$('fbOut').hidden=!u;$('fbForm').hidden=!has||!!u;
+ w.textContent=!has?'ยังไม่ได้ตั้งค่า Firebase — โปรเจกต์เก็บในเครื่องนี้เท่านั้น':u?'เข้าสู่ระบบเป็น '+(u.email||u.uid)+' — โปรเจกต์ซิงก์ทุกเครื่องที่ใช้บัญชีนี้':'ยังไม่ได้เข้าสู่ระบบ — โปรเจกต์เก็บในเครื่องนี้เท่านั้น ใส่อีเมลและรหัสผ่านเพื่อเข้าสู่ระบบหรือสมัครใหม่ แล้วโปรเจกต์จะอยู่ในบัญชีของคุณ'}
+$('cloudSt').addEventListener('click',()=>{if(FBA&&!FBA.currentUser){location.hash='#projects';setTimeout(()=>{try{$('fbEmail').focus()}catch(e){}},50)}else if(!fbCfg())location.hash='#projects'});
 $('fbIn').onclick=fbSignIn;
-$('fbOut').onclick=async()=>{if(FBA){if(CL.t){clearTimeout(CL.t);CL.t=0;await clQ(clFlush)}await FBA.signOut()}};
+$('fbOut').onclick=async()=>{if(!FBA)return;if(ptimer){clearTimeout(ptimer);persist()}if(CL.t){clearTimeout(CL.t);CL.t=0;await clQ(clFlush)}await CL.busy;
+ await FBA.signOut();localWipe();try{localStorage.removeItem('eitOwner')}catch(e){}};
+/* ล้างข้อมูลโปรเจกต์ในเบราว์เซอร์ (ใช้ตอนออกจากระบบ/เปลี่ยนบัญชี เพื่อไม่ให้งานของบัญชีหนึ่งปนไปอีกบัญชี) */
+function localWipe(){try{Object.keys(localStorage).filter(k=>k.indexOf('eitP:')===0).forEach(k=>localStorage.removeItem(k));['eitProjects','eitPrice','eitPriceT'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ PR={};const id=uid(),now=Date.now();PL={list:[{id,name:'โปรเจกต์ใหม่',created:now,updated:now}],cur:id,del:{}};
+ LS.set('eitP:'+id,{PJ:blankPJ(),TX:[],EXC:{},F:DEFF});LS.set('eitProjects',PL);CL.seed=id;openProject(id);pjListUI()}
+const AUTHMSG={'auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/missing-email':'ใส่อีเมลก่อน','auth/user-not-found':'ยังไม่มีบัญชีอีเมลนี้ — กด "สมัครด้วยอีเมลนี้"','auth/wrong-password':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ถ้ายังไม่เคยสมัคร กด "สมัครด้วยอีเมลนี้")','auth/invalid-login-credentials':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/email-already-in-use':'อีเมลนี้สมัครไว้แล้ว — กด "เข้าสู่ระบบ" หรือ "ลืมรหัสผ่าน"','auth/weak-password':'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร','auth/missing-password':'ใส่รหัสผ่านก่อน','auth/too-many-requests':'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่ หรือกด "ลืมรหัสผ่าน"','auth/operation-not-allowed':'ยังไม่ได้เปิดการเข้าสู่ระบบด้วยอีเมลใน Firebase (Authentication → Sign-in method → Email/Password)','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','auth/user-disabled':'บัญชีนี้ถูกระงับ'};
+const amsg=(t,ok)=>{const e=$('fbAuthMsg');e.textContent=t;e.style.color=ok?'':'#c0392b'};
+const aerr=e=>amsg(AUTHMSG[e&&e.code]||('ทำรายการไม่สำเร็จ ('+((e&&e.code)||'error')+')'));
+const creds=()=>[$('fbEmail').value.trim(),$('fbPass').value];
+$('fbForm').addEventListener('submit',async e=>{e.preventDefault();if(!FBA)return;const[em,pw]=creds();if(!em||!pw){amsg('ใส่อีเมลและรหัสผ่านก่อน');return}
+ amsg('กำลังเข้าสู่ระบบ…',1);try{await FBA.signInWithEmailAndPassword(em,pw);$('fbPass').value='';amsg('',1)}catch(err){aerr(err)}});
+$('fbSignup').onclick=async()=>{if(!FBA)return;const[em,pw]=creds();if(!em){amsg('ใส่อีเมลที่จะใช้สมัคร');return}if(pw.length<6){amsg('ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร');return}
+ amsg('กำลังสมัคร…',1);try{await FBA.createUserWithEmailAndPassword(em,pw);$('fbPass').value='';amsg('',1)}catch(err){aerr(err)}};
+$('fbForgot').onclick=async()=>{if(!FBA)return;const em=$('fbEmail').value.trim();if(!em){amsg('ใส่อีเมลของบัญชีก่อน แล้วกด "ลืมรหัสผ่าน" อีกครั้ง');return}
+ try{FBA.languageCode='th'}catch(e){}
+ try{await FBA.sendPasswordResetEmail(em);amsg('ถ้ามีบัญชีนี้อยู่ ระบบส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ '+em+' แล้ว — ถ้าไม่เห็นให้ดูในโฟลเดอร์ Junk/Spam',1)}catch(err){aerr(err)}};
 $('fbSave').onclick=()=>{const o=fbParse($('fbCfgTxt').value);if(!o){$('fbMsg').textContent='อ่านค่าไม่ได้ — ต้องมี apiKey และ projectId';return}
  try{localStorage.setItem('eitFbCfg',JSON.stringify(o))}catch(e){}$('fbMsg').textContent='บันทึกค่าแล้ว กำลังโหลดใหม่…';setTimeout(()=>location.reload(),600)};
 
